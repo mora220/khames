@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 </head>
 <body>
-<title>العوامل ومسألة التخييم</title>
+<title>الميزان والقياسات</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,6 +18,7 @@
   --teal:#0E7C70;--teal-soft:#D3EEEA;--on-teal:#FFFFFF;
   --good:#23824A;--good-soft:#DCF2E4;--bad:#C3412E;--bad-soft:#FBE4DF;
   --shadow:0 1px 2px rgba(15,47,53,.06),0 10px 28px rgba(15,47,53,.07);
+  --brass:#D9A21B;--brass-dark:#9A6F0E;--brass-light:#F5D26B;--wood:#9C6B3F;
   --display:"Baloo Bhaijaan 2","IBM Plex Sans Arabic",system-ui,sans-serif;
   --body:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
 }
@@ -177,6 +178,32 @@ table.wt td .inp{min-width:84px;padding:.35em;font-size:1.05rem}
 .bfill{height:100%;border-radius:8px;transition:width .25s}
 .bfill.A{background:var(--teal)}.bfill.B{background:var(--saffron)}
 .chart-wrap{overflow-x:auto}
+/* balance scale */
+.bal-wrap{display:grid;gap:12px}
+.bal-ref{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:var(--surface-2);border-radius:16px;padding:10px 12px}
+.bal-ref-t{font-weight:700;color:var(--muted);font-size:.9rem;padding-inline-end:4px}
+.bal-main{display:flex;justify-content:center}
+svg.balance{width:100%;max-width:460px;height:auto;overflow:visible}
+svg.balance.small{max-width:250px}
+svg.balance .bbeam,svg.balance .bpan{transition:transform 1.2s cubic-bezier(.3,1.45,.45,1)}
+svg.balance .bfill{animation:dropIn .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes dropIn{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}
+.hero-bal{margin-top:18px;max-width:380px}
+.hero-cap{margin:0;color:var(--muted);font-weight:600;text-align:center}
+/* data tiles for large / small measures */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.fact{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;align-items:center;background:var(--surface-2);border-radius:16px;padding:12px 14px}
+.fact-e{grid-row:1/3;font-size:2.2rem;line-height:1}
+.fact-t{color:var(--muted);font-size:.9rem;font-weight:600}
+.fact-v{font-family:var(--display);font-size:1.25rem;font-weight:700}
+/* unit ladder */
+.units{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.unit{display:grid;justify-items:center;border-radius:14px;padding:8px 14px;background:var(--surface-2);min-width:96px}
+.unit b{font-family:var(--display);font-size:1.35rem;font-variant-numeric:tabular-nums}
+.unit span{font-size:.85rem;color:var(--muted);font-weight:600}
+.unit.u3{background:var(--saffron-soft)}
+.unit-eq{font-family:var(--display);font-size:1.4rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){svg.balance .bbeam,svg.balance .bpan{transition:none}}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:300px;overflow:auto;padding:2px}
 .rname{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.55em .6em;font-weight:600;display:grid;gap:2px;text-align:center;transition:transform .12s,border-color .12s}
 .rname:hover{border-color:var(--teal);transform:translateY(-1px)}
@@ -330,7 +357,7 @@ const FIREBASE_CONFIG = {
   appId: "1:793507341843:web:e33764a50db96c5554c1e6"
 };
 
-const ROOM = 'g5-factor-trees-camp';
+const ROOM = 'g5-measurement';
 const ADMIN = { u: 'ragab', p: '141192' };
 const IDK = 'mw5_identity_v1';
 const FB_SOURCES = ['https://www.gstatic.com/firebasejs/10.12.2/','https://cdn.jsdelivr.net/npm/firebase@10.12.2/'];
@@ -450,93 +477,107 @@ const REACTS = ['👏','🔥','😍','🤩','💯','🤔'];
 /* ---------------- lesson content ---------------- */
 const ACTS = {
   0:{name:'الحصة', sub:'', cls:'a0'},
-  3:{name:'النشاط الثالث', sub:'الرسم الشجري للعوامل', cls:'a5'},
-  4:{name:'النشاط الرابع', sub:'عدد العوامل', cls:'a6'},
-  5:{name:'النشاط الخامس', sub:'مسألة التخييم', cls:'a5'}
+  1:{name:'النشاط الأول', sub:'كتل الأشكال', cls:'a5'},
+  2:{name:'النشاط الثاني', sub:'القياسات الكبيرة', cls:'a6'},
+  3:{name:'النشاط الثالث', sub:'القياسات الصغيرة', cls:'a5'}
 };
 const LOSHU = [2,7,6,9,5,1,4,3,8];
-const HERO = [2,3,5,7,11,13,17,19,23];
-/* tree: [number, left, right]  — a bare number is a leaf */
+const HERO = [];
+/* masses used to tilt the balance: activity 1 in cubes, question 2 in ovals */
+const M1 = {C:1, B:2, P:5, Y:8}, M2 = {E:1, R:3, H:5};
+const REF1 = [{L:'B', R:'CC'}, {L:'P', R:'BBC'}];
 const STAGES = [
   {id:'lobby', act:0, min:2, title:'الانضمام والتهيئة', kind:'lobby'},
 
-  /* ===== النشاط الثالث: الرسم الشجري للعوامل ===== */
-  {id:'t1', act:3, min:2, title:'نهايات الفروع', viz:{trees:[[36,[4,2,2],[9,3,3]]]},
-   prompt:'هذا رسم شجري لعوامل العدد <b>36</b>. ما الأعداد في نهايات الفروع؟',
-   q:{type:'choice', opts:['4 ، 9','2 ، 2 ، 3 ، 3','6 ، 6','2 ، 3 ، 6'], a:1},
-   explain:'نتوقف عندما نصل إلى أعداد لا تتجزأ: 36 = 2 × 2 × 3 × 3.'},
+  /* ===== النشاط الأول: كتل الأشكال ===== */
+  {id:'k1', act:1, min:1, title:'ثلاث كرات', viz:{bal:{m:M1, ref:REF1, L:'BBB', A:'CCCCCC'}},
+   prompt:'كتلة الكرة تساوي كتلة مكعبين، وكتلة الهرم تساوي كتلة كرتين ومكعب. كم مكعباً نضع في الكفة الأخرى ليتعادل الميزان؟',
+   q:{type:'num', fields:[{l:'عدد المكعبات',a:6}]},
+   explain:'كل كرة = 2 مكعب، إذن 3 كرات = 3 × 2 = 6 مكعبات.'},
 
-  {id:'t2', act:3, min:2, title:'جملة أميرة', viz:{trees:[[36,[6,2,3],[6,2,3]],[36,2,[18,2,[9,3,3]]]]},
-   prompt:'هذان رسمان آخران للعدد 36. تقول أميرة: «في كل رسم شجري لعوامل عدد ما، تكون الأعداد في نهايات الفروع متساوية». هل هي على صواب؟',
-   q:{type:'choice', opts:['نعم، النهايات دائماً 2 ، 2 ، 3 ، 3 مهما بدأنا','لا، النهايات تتغير حسب طريقة البدء','لا، لأن الرسمين مختلفان في الشكل'], a:0},
-   explain:'مهما اختلف شكل الرسم، تنتهي الفروع بالأعداد نفسها: 2 ، 2 ، 3 ، 3.'},
+  {id:'k2', act:1, min:2, title:'الهرم', viz:{bal:{m:M1, ref:REF1, L:'P', A:'CCCCC'}},
+   prompt:'كم مكعباً نضع في الكفة الأخرى ليتعادل الميزان مع الهرم؟',
+   q:{type:'num', fields:[{l:'عدد المكعبات',a:5}]},
+   explain:'الهرم = كرتان + مكعب = 2 + 2 + 1 = 5 مكعبات.'},
 
-  {id:'t3', act:3, min:2, title:'جملة فريد',
-   prompt:'يقول فريد: «في كل رسم شجري تكون الأعداد في نهايات الفروع …». أكمل الجملة الصحيحة:',
-   q:{type:'choice', opts:['أعداداً زوجية','أعداداً أولية','أعداداً فردية','مربعات كاملة'], a:1},
-   explain:'نستمر في التحليل حتى نصل إلى أعداد أولية لا يمكن تحليلها، مثل 2 و 3 و 5 و 7.'},
+  {id:'k3', act:1, min:2, title:'أربعة مكعبات', viz:{bal:{m:M1, ref:REF1, L:'CCCC', A:'BB'}},
+   prompt:'كم كرة كتلتها تساوي كتلة <b>أربعة</b> مكعبات؟',
+   q:{type:'num', fields:[{l:'عدد الكرات',a:2}]},
+   explain:'كل كرة = 2 مكعب، و 4 ÷ 2 = 2 كرة.'},
 
-  {id:'t4', act:3, min:2, title:'العدد 24', viz:{trees:[[24,[4,2,2],[6,2,3]]], onReveal:true},
-   prompt:'كوّن في ذهنك رسماً شجرياً لعوامل العدد <b>24</b>.',
-   q:{type:'num', fields:[{l:'كم مرة يظهر العدد 2 في النهايات؟',a:3},{l:'العدد الأولي الآخر في النهايات',a:3}]},
-   explain:'24 = 2 × 2 × 2 × 3.'},
+  {id:'k4', act:1, min:2, title:'هرمان', viz:{bal:{m:M1, ref:REF1, L:'PP', A:'BBBBB'}},
+   prompt:'كم كرة كتلتها تساوي كتلة <b>هرمين</b>؟',
+   q:{type:'num', fields:[{l:'عدد الكرات',a:5}]},
+   explain:'الهرمان = 5 + 5 = 10 مكعبات، و 10 ÷ 2 = 5 كرات.'},
 
-  {id:'t5', act:3, min:2, title:'العدد الأولي',
-   prompt:'أيّ العبارات الآتية <b>صحيحة</b>؟',
-   q:{type:'choice', opts:['جميع الأعداد الفردية أولية','العدد 2 هو العدد الزوجي الأولي الوحيد','جميع الأعداد الأولية فردية','يوجد ستة أعداد أولية بين 30 و 50'], a:1},
-   explain:'9 فردي وليس أولياً، و 2 أولي وزوجي، وبين 30 و 50 خمسة أعداد أولية فقط: 31 ، 37 ، 41 ، 43 ، 47. العدد الأولي له عاملان فقط: 1 ونفسه، لذلك لا يوجد له رسم شجري.'},
+  {id:'k5', act:1, min:2, title:'تواليف مختلفة', viz:{bal:{m:M1, ref:REF1, L:'PP'}},
+   prompt:'كتلة الهرمين تساوي 10 مكعبات. أيّ التواليف الآتية <b>لا</b> تعادل هرمين؟',
+   q:{type:'choice', opts:['5 كرات','هرم + كرتان + مكعب','هرم + 3 كرات','10 مكعبات'], a:2},
+   explain:'هرم + 3 كرات = 5 + 6 = 11 مكعباً، وهي أكثر من 10. أما التواليف الأخرى فكل منها 10 مكعبات.'},
 
-  {id:'t6', act:3, min:2, title:'ثلاثة عوامل',
-   prompt:'يقول خالد: للعدد 9 ثلاثة عوامل. ويقول فادي: للعدد 10 ثلاثة عوامل. أيهما على صواب؟ وما الأعداد التي لها ثلاثة عوامل؟',
-   q:{type:'choice', opts:['فادي، والأعداد الزوجية لها ثلاثة عوامل','خالد، والأعداد التي لها ثلاثة عوامل هي مربعات الأعداد الأولية مثل 4 و 9 و 25 و 49','كلاهما على صواب','خالد، وكل الأعداد الفردية لها ثلاثة عوامل'], a:1},
-   explain:'عوامل 9: 1 ، 3 ، 9 (ثلاثة). عوامل 10: 1 ، 2 ، 5 ، 10 (أربعة). الأعداد التي لها ثلاثة عوامل بين 1 و 50: 4 ، 9 ، 25 ، 49، وهي مربعات أعداد أولية.'},
+  {id:'k6', act:1, min:2, title:'الأسطوانة', viz:{bal:{m:M1, ref:[{L:'Y', R:'BPC'}], L:'Y', A:'CCCCCCCC'}},
+   prompt:'كتلة الأسطوانة تساوي كتل هرم ومكعب وكرة معاً. كم مكعباً يعادل كتلة الأسطوانة؟',
+   q:{type:'num', fields:[{l:'عدد المكعبات',a:8}]},
+   explain:'هرم + مكعب + كرة = 5 + 1 + 2 = 8 مكعبات.'},
 
-  /* ===== النشاط الرابع: عدد العوامل ===== */
-  {id:'f1', act:4, min:2, title:'عوامل العدد 12', viz:{trees:[[12,3,[4,2,2]]]},
-   prompt:'استعمل الرسم الشجري: كم عاملاً للعدد <b>12</b> بما فيها 1 والعدد نفسه؟',
-   q:{type:'num', fields:[{l:'عدد العوامل',a:6}]},
-   explain:'عوامل 12: 1 ، 2 ، 3 ، 4 ، 6 ، 12. نكوّنها من ضرب النهايات 2 ، 2 ، 3 بطرق مختلفة: 2 ، 3 ، 2 × 2 ، 2 × 3 ، 2 × 2 × 3، مع العدد 1.'},
+  {id:'k7', act:1, min:2, title:'الأشكال البيضوية', viz:{bal:{m:M2, ref:[{L:'H', R:'REE'}, {L:'HE', R:'RR'}], L:'HER', A:'EEEEEEEEE'}},
+   prompt:'من الميزانين: كم شكلاً بيضوياً نحتاج كي يتعادل الميزان؟',
+   hint:'عوّض عن المسدس من الميزان الأول في الميزان الثاني، لتعرف كم بيضوياً يساوي المستطيل.',
+   q:{type:'num', fields:[{l:'عدد الأشكال البيضوية',a:9}]},
+   explain:'من الميزانين: مستطيل + 3 بيضوي = 2 مستطيل، إذن المستطيل = 3 بيضوي، والمسدس = 3 + 2 = 5 بيضوي. في الكفة: مسدس + بيضوي + مستطيل = 5 + 1 + 3 = 9 أشكال بيضوية.'},
 
-  {id:'f2', act:4, min:2, title:'عوامل العدد 24', viz:{trees:[[24,[4,2,2],[6,2,3]]], onReveal:true},
-   prompt:'كم عاملاً للعدد <b>24</b>؟',
-   q:{type:'num', fields:[{l:'عدد العوامل',a:8}]},
-   explain:'عوامل 24: 1 ، 2 ، 3 ، 4 ، 6 ، 8 ، 12 ، 24.'},
+  /* ===== النشاط الثاني: القياسات الكبيرة ===== */
+  {id:'b1', act:2, min:2, title:'الفيل والجرابيع', viz:{facts:[['🐘','ذكر الفيل الإفريقي','نحو 6,000 كجم'],['🐭','الجربوع الصغير','نحو 60 جم']]},
+   prompt:'«تساوي كتلة ذكر الفيل الإفريقي كتلة 100,000 جربوع صغير تقريباً». هل العبارة ممكنة؟',
+   q:{type:'choice', opts:['ممكنة: 100,000 × 60 جم = 6,000 كجم','غير ممكنة: الجرابيع أثقل بكثير','غير ممكنة: الفيل أثقل بكثير','ممكنة: 100,000 × 60 جم = 600 كجم'], a:0},
+   explain:'100,000 × 60 = 6,000,000 جم، وبالقسمة على 1,000 نحصل على 6,000 كجم، وهي كتلة الفيل تقريباً.'},
 
-  {id:'f3', act:4, min:2, title:'عوامل العدد 36', viz:{trees:[[36,[4,2,2],[9,3,3]]], onReveal:true},
-   prompt:'كم عاملاً للعدد <b>36</b>؟',
-   q:{type:'num', fields:[{l:'عدد العوامل',a:9}]},
-   explain:'عوامل 36: 1 ، 2 ، 3 ، 4 ، 6 ، 9 ، 12 ، 18 ، 36. عدد العوامل فردي لأن 36 مربع كامل (6 × 6).'},
+  {id:'b2', act:2, min:2, title:'من الرياض إلى تبوك', viz:{facts:[['🧍','طول الطالب في عمرك','نحو 1.4 م'],['🛣️','من الرياض إلى تبوك','نحو 1,300 كم']]},
+   prompt:'إذا تمدد <b>100,000</b> طالب طولياً على الأرض، فكم كيلومتراً يكون طول امتدادهم؟',
+   q:{type:'num', fields:[{l:'الطول بالكيلومتر',a:140}]},
+   explain:'100,000 × 1.4 = 140,000 م = 140 كم. وهذا أقل بكثير من 1,300 كم، فالعبارة غير ممكنة.'},
 
-  {id:'f4', act:4, min:3, title:'عوامل العدد 135', viz:{trees:[[135,5,[27,3,[9,3,3]]]], onReveal:true},
-   prompt:'استعمل الرسم الشجري لإيجاد عوامل العدد <b>135</b>.',
-   q:{type:'num', fields:[{l:'عدد العوامل',a:8},{l:'أكبر عامل غير 135',a:45}]},
-   explain:'135 = 3 × 3 × 3 × 5. العوامل: 1 ، 3 ، 5 ، 9 ، 15 ، 27 ، 45 ، 135.'},
+  {id:'b3', act:2, min:2, title:'مليون نبضة', viz:{facts:[['❤️','نبض القلب','نحو 80 نبضة في الدقيقة'],['✈️','الرياض إلى لندن','نحو 7 ساعات']]},
+   prompt:'«إذا عددت نبضات قلبك في رحلة من الرياض إلى لندن، فستتجاوز المليون نبضة». هل العبارة ممكنة؟',
+   q:{type:'choice', opts:['ممكنة: نحو 1,200,000 نبضة','غير ممكنة: نحو 33,600 نبضة فقط','ممكنة: نحو 3,360,000 نبضة','غير ممكنة: نحو 560 نبضة فقط'], a:1},
+   explain:'في الساعة 80 × 60 = 4,800 نبضة، وفي 7 ساعات 4,800 × 7 = 33,600 نبضة، وهي أقل بكثير من مليون.'},
 
-  /* ===== النشاط الخامس: مسألة التخييم ===== */
-  {id:'c1', act:5, min:2, title:'93 طالباً',
-   prompt:'شارك <b>93</b> طالباً في المخيم، فيمكن تقسيمهم إلى 31 مجموعة في كل منها 3 طلاب. لماذا لا يمكن أن تضم كل مجموعة طالبين أو خمسة طلاب؟',
-   q:{type:'choice', opts:['لأن 93 لا يقبل القسمة على 2 ولا على 5','لأن 93 عدد أولي','لأن 31 أكبر من 6','لأن 93 من مضاعفات 5'], a:0},
-   explain:'93 فردي فلا يقبل القسمة على 2، وآحاده 3 فلا يقبل القسمة على 5. أما 93 = 3 × 31.'},
+  {id:'b4', act:2, min:2, title:'خزان الماء', viz:{facts:[['🧊','1 م³ من الماء','كتلته 1,000 كجم'],['🎒','الطالب في عمرك','نحو 40 كجم']]},
+   prompt:'خزان أبعاده 10 م × 10 م × 10 م مملوء بالماء. ما كتلة الماء بالكيلوجرام؟',
+   q:{type:'num', fields:[{l:'كتلة الماء (كجم)',a:1000000}]},
+   explain:'الحجم 10 × 10 × 10 = 1,000 م³، والكتلة 1,000 × 1,000 = 1,000,000 كجم. أما 10,000 طالب فكتلتهم نحو 400,000 كجم، فالعبارة غير ممكنة.'},
 
-  {id:'c2', act:5, min:2, title:'88 طالباً',
-   prompt:'شارك <b>88</b> طالباً، ولا يمكن وضع أكثر من <b>6</b> طلاب في المجموعة. ما أكبر عدد للطلاب في المجموعة؟ وكم مجموعة نكوّن؟',
-   q:{type:'num', fields:[{l:'عدد الطلاب في كل مجموعة',a:4},{l:'عدد المجموعات',a:22}]},
-   explain:'88 يقبل القسمة على 2 و 4 فقط من بين 2 إلى 6. أكبرها 4: 88 ÷ 4 = 22 مجموعة.'},
+  {id:'b5', act:2, min:2, title:'300 مليون ثانية', viz:{facts:[['📅','السنة','نحو 31,500,000 ثانية']]},
+   prompt:'«يوجد طالب في الصف عمره أكثر من 300 مليون ثانية». كم سنة تقريباً تساوي 300 مليون ثانية (لأقرب سنة)؟',
+   q:{type:'num', fields:[{l:'عدد السنوات',a:10}]},
+   explain:'300,000,000 ÷ 31,500,000 ≈ 9.5، أي نحو 10 سنوات. طلاب الصف الخامس أعمارهم 10 سنوات أو أكثر، فالعبارة ممكنة.'},
 
-  {id:'c3', act:5, min:2, title:'العدد الأنسب',
-   prompt:'أيّ الأعداد الآتية من الطلاب يسمح بأكبر عدد من طرق التوزيع (مجموعات من 2 إلى 6 طلاب)؟',
-   q:{type:'choice', opts:['88','90','92','98'], a:1},
-   explain:'90 يقبل القسمة على 2 و 3 و 5 و 6 (4 طرق). أما 88 و 92 فطريقتان فقط (2 و 4)، و 98 طريقة واحدة (2). وبين 80 و 100 يعطي 84 و 96 أيضاً 4 طرق.'},
+  /* ===== النشاط الثالث: القياسات الصغيرة ===== */
+  {id:'s1', act:3, min:1, title:'الميكرون بالأمتار', viz:{units:true},
+   prompt:'كل مليون ميكرون يساوي متراً واحداً. كم يساوي الميكرون الواحد بالأمتار؟',
+   q:{type:'choice', opts:['0.001 م','0.0001 م','0.000001 م','0.01 م'], a:2},
+   explain:'1 م = 1,000,000 ميكرون، إذن 1 ميكرون = 1 ÷ 1,000,000 = 0.000001 م.'},
 
-  {id:'c4', act:5, min:2, title:'أقل من 80',
-   prompt:'ما أكبر عدد أقل من <b>80</b> يسمح بتكوين مجموعات من 2 و 3 و 4 و 5 و 6 طلاب؟',
-   q:{type:'num', fields:[{l:'عدد الطلاب',a:60}]},
-   explain:'نحتاج مضاعفاً مشتركاً للأعداد 2 ، 3 ، 4 ، 5 ، 6، وأصغرها 60. المضاعف التالي 120 أكبر من 80، إذن الإجابة 60.'},
+  {id:'s2', act:3, min:2, title:'المليمتر والسنتيمتر', viz:{units:true},
+   prompt:'كم ميكروناً في المليمتر الواحد؟ وكم ميكروناً في السنتيمتر الواحد؟',
+   q:{type:'num', fields:[{l:'1 مم = ؟ ميكرون',a:1000},{l:'1 سم = ؟ ميكرون',a:10000}]},
+   explain:'1 م = 1,000 مم، و 1,000,000 ÷ 1,000 = 1,000 ميكرون. و 1 م = 100 سم، و 1,000,000 ÷ 100 = 10,000 ميكرون. إذن 1 ميكرون = 0.001 مم = 0.0001 سم.'},
 
-  {id:'c5', act:5, min:2, title:'أكبر من 100',
-   prompt:'ما أصغر عدد أكبر من <b>100</b> يسمح بتكوين مجموعات من 2 و 3 و 4 و 5 و 6 طلاب؟',
-   q:{type:'num', fields:[{l:'عدد الطلاب',a:120}]},
-   explain:'مضاعفات 60: 60 ، 120 ، 180 … وأول مضاعف أكبر من 100 هو 120.'},
+  {id:'s3', act:3, min:2, title:'ورقة الطباعة', viz:{facts:[['📦','عبوة ورق الطباعة','500 ورقة سمكها 5 سم']]},
+   prompt:'ما سمك الورقة الواحدة بالميكرون؟',
+   hint:'حوّل 5 سم إلى ميكرون أولاً.',
+   q:{type:'num', fields:[{l:'سمك الورقة (ميكرون)',a:100}]},
+   explain:'5 سم = 50,000 ميكرون، و 50,000 ÷ 500 = 100 ميكرون للورقة.'},
+
+  {id:'s4', act:3, min:1, title:'أصغر من البكتيريا', viz:{facts:[['🦠','البكتيريا','من 1 إلى 5 ميكرون'],['🩸','خلية الدم الحمراء','نحو 8 ميكرون']]},
+   prompt:'أيّ الأشياء الآتية في الطبيعة <b>أصغر</b> من البكتيريا؟',
+   q:{type:'choice', opts:['خلية الدم الحمراء','الفيروسات','شعرة الإنسان','حبة الرمل'], a:1},
+   explain:'معظم الفيروسات أصغر من 0.3 ميكرون. أما شعرة الإنسان فسمكها نحو 70 ميكروناً، وحبة الرمل أكبر من ذلك.'},
+
+  {id:'s5', act:3, min:2, title:'الترانزستور', viz:{facts:[['💻','1 ميكرون','1,000 نانومتر']]},
+   prompt:'إذا كان طول ترانزستور داخل معالج الحاسوب <b>5 نانومتر</b>، فكم ترانزستوراً يصطف بجانب بعضه في ميكرون واحد؟',
+   q:{type:'num', fields:[{l:'عدد الترانزستورات',a:200}]},
+   explain:'1,000 ÷ 5 = 200 ترانزستور. إذن يمكن أن يكون طول الترانزستور أصغر من ميكرون واحد بكثير.'},
 
   {id:'end', act:0, min:2, title:'الختام والتكريم', kind:'end'}
 ];
@@ -805,10 +846,10 @@ function renderLogin(){
   $('#app').innerHTML = `
   <section class="login" id="login">
     <div class="login-hero">
-      <div class="eyebrow">موهبة · رياضيات الصف الخامس · الأنشطة 3 و 4 و 5 · حصة مباشرة</div>
-      <h1><em>الرسم الشجري</em> و<em>عدد العوامل</em> و<em>مسألة التخييم</em></h1>
-      <p class="muted">35 دقيقة و 15 سؤالاً مباشراً على الأعداد الأولية والرسم الشجري وعدد العوامل والمضاعفات المشتركة. كل إجابة صحيحة تمنحك 10 نقاط، وأسرع الإجابات الصحيحة تحصل على نقاط إضافية.</p>
-      <div class="hero-sq">${HERO.map((v,i)=>`<span style="animation-delay:${i*60}ms">${v}</span>`).join('')}</div>
+      <div class="eyebrow">موهبة للصف الخامس: وحدة القياس</div>
+      <h1>الميزان والقياسات</h1>
+      <p class="muted">ثلاثة أنشطة في 35 دقيقة: نوازن الأشكال على الميزان، ونختبر قياسات كبيرة جداً، ثم نصغّر حتى الميكرون. كل إجابة صحيحة تمنحك 10 نقاط، وأسرع الإجابات الصحيحة تحصل على نقاط إضافية.</p>
+      <div class="hero-bal">${balanceSVG({L:'B',R:'CC',m:M1,from:-11,cls:'animate'})}<p class="hero-cap">كرة واحدة = مكعبان</p></div>
       <p class="credit">إعداد المعلم: محمد رجب</p>
       <p class="credit" id="netLogin"></p>
     </div>
@@ -830,7 +871,7 @@ function renderLogin(){
       </details>
     </div>
   </section>`;
-  L.pick=null; rosterLoginKey=''; updateRosterLogin();
+  L.pick=null; rosterLoginKey=''; updateRosterLogin(); mountBalances();
   $('#fStu').onsubmit=e=>{ e.preventDefault(); let sid, n;
     if(S.roster.length){
       const r=S.roster.find(x=>x.id===L.pick);
@@ -881,7 +922,7 @@ function buildShell(){
   $('#app').innerHTML = `
   <header class="top">
     <div class="brand"><div class="logo">${'<i></i>'.repeat(9)}</div>
-      <div><h1>العوامل ومسألة التخييم</h1><small>موهبة · رياضيات الصف الخامس · أ. محمد رجب</small></div></div>
+      <div><h1>الميزان والقياسات</h1><small>موهبة للصف الخامس، أ. محمد رجب</small></div></div>
     <div class="who" id="who"></div>
   </header>
   <div id="demo"></div>
@@ -933,6 +974,9 @@ function drawStage(s, mine){
     if(s.viz && s.viz.compare) body += `<div id="viz"></div>`;
     if(s.viz && s.viz.area) body += areaHTML(s.viz.area, rev);
     if(s.viz && s.viz.trees) body += treesHTML(s.viz, rev);
+    if(s.viz && s.viz.bal) body += balancesHTML(s, rev);
+    if(s.viz && s.viz.facts) body += factsHTML(s.viz);
+    if(s.viz && s.viz.units) body += unitsHTML();
     if(s.viz && s.viz.grid) body += `<div class="ngwrap" id="ngviz"></div>`;
     if(s.viz && s.viz.lab) body += `<div class="lab"><h3>مختبر الأرقام الستة</h3><div id="labviz"></div></div>`;
     body += `<section class="ans" id="ans"></section>`;
@@ -949,6 +993,7 @@ function drawStage(s, mine){
   if(s.viz && s.viz.sq) mountSquare($('#viz'), s.viz.sq, s.viz.n, {sums: s.viz.sums===true || (s.viz.sums==='reveal' && rev), corners:s.viz.corners});
   if(s.viz && s.viz.compare) mountCompare($('#viz'), rev);
   if(s.viz && s.viz.grid) mountNumGrid($('#ngviz'), s, rev);
+  if(s.viz && s.viz.bal) mountBalances();
   if(s.viz && s.viz.lab){ L.lab=L.lab||{slots:[3,5,2,4,6,1]}; mountDigits($('#labviz'), L.lab, {chips:true, info:true}); }
   if(s.q) mountAnswer(s, mine, rev);
   tick();
@@ -1012,6 +1057,81 @@ function mountDigits(el, st, o){
   draw();
 }
 const digitsOk=(q,v)=>Array.isArray(v) && v.length===6 && [...v].map(Number).sort().join('')==='123456' && Number(v.join(''))%q.d===0;
+
+/* ---------- balance scale (الميزان ذو الكفتين) ---------- */
+const SHAPE_W={C:24,B:24,P:28,Y:22,H:26,E:28,R:28};
+function shapeSVG(k,x,y){
+  switch(k){
+    case 'C': return `<g><rect x="${x-11}" y="${y-22}" width="22" height="22" rx="2" fill="#E0342F"/><path d="M${x-11} ${y-22} l5 -5 h22 l-5 5z" fill="#F47A6F"/><path d="M${x+11} ${y-22} l5 -5 v22 l-5 5z" fill="#B8231F"/></g>`;
+    case 'B': return `<g><circle cx="${x}" cy="${y-11}" r="11" fill="#1F6FD1"/><circle cx="${x-4}" cy="${y-15}" r="3.5" fill="#fff" opacity=".55"/></g>`;
+    case 'P': return `<g><path d="M${x-14} ${y} L${x} ${y-25} L${x+14} ${y}z" fill="#23A047"/><path d="M${x} ${y-25} L${x+14} ${y} L${x+3} ${y}z" fill="#167A33"/></g>`;
+    case 'Y': return `<g><rect x="${x-10}" y="${y-21}" width="20" height="19" fill="#F2BE10"/><ellipse cx="${x}" cy="${y-2}" rx="10" ry="3.5" fill="#D9A400"/><ellipse cx="${x}" cy="${y-21}" rx="10" ry="3.5" fill="#FFE27A"/></g>`;
+    case 'H': return `<path d="M${x-12} ${y-11} l6 -10.4 h12 l6 10.4 l-6 10.4 h-12z" fill="#E0342F"/>`;
+    case 'E': return `<ellipse cx="${x}" cy="${y-9}" rx="13.5" ry="9" fill="#1FA04B"/>`;
+    case 'R': return `<rect x="${x-14}" y="${y-19}" width="28" height="19" rx="1.5" fill="#16A6E8"/>`;
+  }
+  return '';
+}
+function panContent(str){
+  const items=[...str]; const rows=[[]]; let w=0;
+  items.forEach(k=>{ const sw=SHAPE_W[k]+3; if(w+sw>108 && rows[rows.length-1].length){ rows.push([]); w=0; } rows[rows.length-1].push(k); w+=sw; });
+  let out=''; rows.forEach((r,ri)=>{ const tw=r.reduce((a,k)=>a+SHAPE_W[k]+3,-3); let x=-tw/2; const y=73-ri*24;
+    r.forEach(k=>{ out+=shapeSVG(k, x+SHAPE_W[k]/2, y); x+=SHAPE_W[k]+3; }); });
+  return out;
+}
+const massOf=(str,m)=>[...(str||'')].reduce((a,k)=>a+(m[k]||0),0);
+function balanceGeom(deg){ const r=deg*Math.PI/180, cx=160, cy=46, a=112;
+  return {deg, L:[cx-a*Math.cos(r), cy-a*Math.sin(r)], R:[cx+a*Math.cos(r), cy+a*Math.sin(r)]}; }
+function tiltFor(l,r){ const d=l-r; return d===0?0:Math.max(-11,Math.min(11,(d>0?-1:1)*(5+Math.min(6,Math.abs(d))))); }
+/* L/R: shape strings; R null shows a question mark; returns svg + its final tilt */
+function balanceSVG({L,R,m,small,from,cls=''}){
+  const deg=tiltFor(massOf(L,m), R==null?0:massOf(R,m));
+  const g=balanceGeom(from==null?deg:from), f=balanceGeom(deg);
+  const pan=(side,pt,content)=>`<g class="bpan" data-side="${side}" style="transform:translate(${pt[0]}px,${pt[1]}px)">
+      <path d="M0 0 L-58 70 M0 0 L58 70" stroke="var(--brass-dark)" stroke-width="1.6" fill="none"/>
+      <circle r="3.2" fill="var(--brass-dark)"/>
+      ${content}
+      <path d="M-62 73 Q0 96 62 73 Z" fill="var(--brass)"/><path d="M-62 73 Q0 80 62 73" stroke="var(--brass-light)" stroke-width="3" fill="none"/>
+    </g>`;
+  return `<svg class="balance ${small?'small':''} ${cls}" viewBox="-30 0 380 212" data-final="${deg}" role="img" aria-label="ميزان ذو كفتين">
+    <rect x="62" y="196" width="196" height="9" rx="4.5" fill="var(--wood)"/>
+    <rect x="132" y="186" width="56" height="10" rx="3" fill="var(--brass)"/>
+    <rect x="155" y="46" width="10" height="142" rx="4" fill="var(--brass)"/>
+    <g class="bbeam" style="transform-origin:160px 46px;transform:rotate(${g.deg}deg)">
+      <rect x="44" y="42" width="232" height="8" rx="4" fill="var(--brass)"/>
+    </g>
+    <circle cx="160" cy="46" r="8" fill="var(--brass-dark)"/><circle cx="160" cy="46" r="3.5" fill="var(--brass-light)"/>
+    ${pan('L',g.L,panContent(L||''))}
+    ${pan('R',g.R,R==null?`<text x="0" y="66" text-anchor="middle" font-size="34" font-weight="800" fill="var(--muted)" font-family="var(--display)">؟</text>`:`<g class="bfill">${panContent(R)}</g>`)}
+  </svg>`;
+}
+function balancesHTML(s, rev){
+  const b=s.viz.bal;
+  const ref=`<div class="bal-ref"><span class="bal-ref-t">المعطيات</span>${b.ref.map(r=>balanceSVG({L:r.L,R:r.R,m:b.m,small:true})).join('')}</div>`;
+  const showA = rev && b.A;
+  L.balIn=L.balIn||{}; L.balDone=L.balDone||{};
+  let from=null, R=showA?b.A:null;
+  if(showA && !L.balDone[s.id]){ from=tiltFor(massOf(b.L,b.m),0); L.balDone[s.id]=1; }
+  else if(!showA && !L.balIn[s.id]){ from=0; L.balIn[s.id]=1; }
+  return `<div class="bal-wrap">${ref}<div class="bal-main">${balanceSVG({L:b.L,R,m:b.m,from,cls:from!=null?'animate':''})}</div></div>`;
+}
+function mountBalances(){
+  document.querySelectorAll('svg.balance.animate').forEach(svg=>{
+    const f=balanceGeom(+svg.dataset.final);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      svg.querySelector('.bbeam').style.transform=`rotate(${f.deg}deg)`;
+      svg.querySelector('.bpan[data-side="L"]').style.transform=`translate(${f.L[0]}px,${f.L[1]}px)`;
+      svg.querySelector('.bpan[data-side="R"]').style.transform=`translate(${f.R[0]}px,${f.R[1]}px)`;
+    }));
+  });
+}
+function factsHTML(v){
+  return `<div class="facts">${v.facts.map(([e,t,val])=>`<div class="fact"><span class="fact-e" aria-hidden="true">${e}</span><span class="fact-t">${esc(t)}</span><b class="fact-v">${mth(esc(val))}</b></div>`).join('')}</div>`;
+}
+function unitsHTML(){
+  const steps=[['1','متر'],['100','سنتيمتر'],['1,000','مليمتر'],['1,000,000','ميكرون']];
+  return `<div class="units" aria-label="سلم التحويل بين وحدات الطول">${steps.map(([n,u],i)=>`<div class="unit u${i}"><b class="math">${n}</b><span>${u}</span></div>`).join('<span class="unit-eq">=</span>')}</div>`;
+}
 
 /* ---------- factor tree (الرسم الشجري) ---------- */
 function treeSVG(t){
@@ -1237,9 +1357,9 @@ function endHTML(){
   return `<p class="prompt">أحسنتم جميعاً! هؤلاء أبطال الحصة:</p>
     <div class="podium">${order.filter(i=>top[i]).map(i=>`<div class="pod p${i+1}"><div class="rk">${i+1}</div><b>${esc(top[i].name)}</b><span class="tnum">${top[i].pts} نقطة</span></div>`).join('') || '<span class="muted">لا توجد نتائج بعد.</span>'}</div>
     <div class="explain"><h3>ماذا تعلّمنا اليوم؟</h3>
-      <p style="margin:0">الرسم الشجري ينتهي دائماً بالأعداد الأولية نفسها مهما بدأنا، مثل 36 = 2 × 2 × 3 × 3.</p>
-      <p style="margin:0">نجد كل عوامل العدد بضرب نهايات الفروع بطرق مختلفة، والمربعات الكاملة عدد عواملها فردي، ومربعات الأعداد الأولية لها 3 عوامل فقط.</p>
-      <p style="margin:0">لتوزيع الطلاب في مجموعات متساوية نبحث عن عوامل عددهم، وليقبل التوزيع على 2 و 3 و 4 و 5 و 6 معاً نحتاج مضاعفات 60.</p></div>`;
+      <p style="margin:0">نحوّل كل الأشكال إلى وحدة واحدة (المكعب) ثم نوازن: الكرة = 2 مكعب، والهرم = 5 مكعبات، والأسطوانة = 8 مكعبات.</p>
+      <p style="margin:0">نختبر العبارات الكبيرة بالتقدير والضرب وتحويل الوحدات، مثل 100,000 × 1.4 م = 140 كم.</p>
+      <p style="margin:0">الميكرون جزء من مليون من المتر: 1 مم = 1,000 ميكرون، و 1 سم = 10,000 ميكرون.</p></div>`;
 }
 
 /* ---------------- panel ---------------- */
