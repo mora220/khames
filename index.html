@@ -293,7 +293,18 @@ table.ngrid th.rh{font-size:.85rem;color:var(--muted);white-space:nowrap;padding
 
 /* lobby / end */
 .join-big{display:grid;gap:12px;justify-items:start}
-.link-box{display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%}
+.link-box{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1;min-width:220px}
+.join-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;width:100%}
+.qr-box{border:2px solid var(--line);background:#fff;border-radius:16px;padding:8px;display:grid;justify-items:center;gap:2px;cursor:zoom-in;transition:transform .15s}
+.qr-box:hover{transform:scale(1.03)}
+.qr-box span{font-size:.75rem;color:#56707A;font-weight:600}
+.qr{width:150px;height:150px;display:grid;place-items:center}
+.qr svg{width:100%;height:100%;display:block}
+.qr-overlay{position:fixed;inset:0;z-index:80;background:rgba(10,26,29,.72);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-left,0px))}
+.qr-big{background:#fff;color:#0F2F35;border-radius:24px;padding:24px;display:grid;justify-items:center;gap:12px;max-width:min(92vw,560px);animation:bannerIn .4s cubic-bezier(.2,1.5,.4,1) both}
+.qr-big svg{width:min(70vh,80vw,460px);height:auto;display:block}
+.qr-big p{margin:0;font-family:var(--display);font-size:1.4rem;font-weight:700;text-align:center}
+.qr-big code{direction:ltr;word-break:break-all;font-size:.9rem;color:#56707A;text-align:center}
 .link-box code{background:var(--surface-2);padding:.5em .8em;border-radius:10px;direction:ltr;word-break:break-all;flex:1;min-width:0;font-size:.9rem}
 .names{display:flex;flex-wrap:wrap;gap:8px}
 .names span{background:var(--teal-soft);color:var(--teal);border-radius:999px;padding:.3em .9em;font-weight:600;animation:pop .35s both}
@@ -1341,15 +1352,40 @@ function lobbyHTML(){
   const groups=[]; STAGES.forEach((st,i)=>{ const g=groups[groups.length-1]; if(g && g.act===st.act && st.act!==0) { g.min+=st.min; g.n++; } else groups.push({act:st.act, from:startMin(i), min:st.min, n:st.kind?0:1, title:st.title}); });
   const plan = `<ul class="plan">${groups.map(g=>`<li><b>${g.from}–${g.from+g.min} د</b><span>${g.act===0?g.title:ACTS[g.act].sub+' ('+g.n+(g.n>2?' أسئلة':g.n===2?' سؤالان':' سؤال')+')'}</span></li>`).join('')}</ul>`;
   if(isT()) return `<div class="join-big">
-      <p class="prompt">اطلب من الطلاب فتح الرابط وكتابة أسمائهم. ستظهر الأسماء هنا مباشرة.</p>
-      <div class="link-box"><code id="jl">${esc(joinLink())}</code><button class="btn gold" id="copyL">نسخ الرابط</button></div>
+      <p class="prompt">اطلب من الطلاب مسح الباركود بالجوال أو فتح الرابط، ثم اختيار أسمائهم. ستظهر الأسماء هنا مباشرة.</p>
+      <div class="join-row">
+        <button class="qr-box" id="qrBtn" type="button" aria-label="تكبير الباركود"><div id="qr" class="qr"></div><span>اضغط للتكبير</span></button>
+        <div class="link-box"><code id="jl">${esc(joinLink())}</code><button class="btn gold" id="copyL">نسخ الرابط</button></div>
+      </div>
       <div class="stat"><b>${S.students.length}</b><span>طالب انضموا</span></div>
       <div class="names">${S.students.map(x=>`<span>${esc(x.name)}</span>`).join('') || '<span class="muted" style="background:none">لم ينضم أحد بعد</span>'}</div>
     </div>${plan}`;
   return `<p class="prompt">أهلاً <b>${esc(me.name)}</b>! أنت الآن في الحصة. سيبدأ المعلم النشاط بعد قليل، وستظهر الأسئلة هنا تلقائياً.</p>
     <div class="names">${S.students.map(x=>`<span>${esc(x.name)}</span>`).join('')}</div>${plan}`;
 }
-function mountLobby(){ const b=$('#copyL'); if(b) b.onclick=()=>{ const t=joinLink();
+/* QR code for the join link (qrcode-generator, loaded on demand) */
+let qrLib=null;
+function loadQR(){ return qrLib || (qrLib = window.qrcode ? Promise.resolve() : loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js')); }
+function qrSVG(text){
+  const q=qrcode(0,'M'); q.addData(unescape(encodeURIComponent(text))); q.make();
+  const n=q.getModuleCount(), m=2; let d='';
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(q.isDark(r,c)) d+=`M${c+m} ${r+m}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n+2*m} ${n+2*m}" shape-rendering="crispEdges" role="img" aria-label="باركود رابط الحصة"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#0F2F35"/></svg>`;
+}
+function showQR(){
+  const el=$('#qr'); if(!el) return;
+  loadQR().then(()=>{ const box=$('#qr'); if(box) box.innerHTML=qrSVG(joinLink()); }).catch(()=>{ const box=$('#qr'); if(box) box.innerHTML='<span class="muted" style="font-size:.85rem">تعذّر تحميل الباركود. استعمل الرابط.</span>'; qrLib=null; });
+}
+function openQR(){
+  if(!window.qrcode) return;
+  const o=document.createElement('div'); o.className='qr-overlay'; o.setAttribute('role','dialog'); o.setAttribute('aria-label','باركود الحصة مكبّر');
+  o.innerHTML=`<div class="qr-big">${qrSVG(joinLink())}<p>امسح الباركود بكاميرا الجوال للانضمام</p><code>${esc(joinLink())}</code><button class="btn primary" id="qrClose">إغلاق</button></div>`;
+  document.body.appendChild(o); FX.play('pop');
+  const close=()=>{ o.remove(); removeEventListener('keydown',esc_); };
+  const esc_=e=>{ if(e.key==='Escape') close(); };
+  o.onclick=e=>{ if(e.target===o) close(); }; $('#qrClose').onclick=close; addEventListener('keydown',esc_); $('#qrClose').focus();
+}
+function mountLobby(){ showQR(); const qb=$('#qrBtn'); if(qb) qb.onclick=openQR; const b=$('#copyL'); if(b) b.onclick=()=>{ const t=joinLink();
   if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>toast('تم نسخ الرابط'),()=>selectText($('#jl'))); else selectText($('#jl')); }; }
 function selectText(el){ const r=document.createRange(); r.selectNodeContents(el); const s=getSelection(); s.removeAllRanges(); s.addRange(r); toast('الرابط محدد، انسخه'); }
 function endHTML(){
