@@ -820,10 +820,10 @@ function streak(){
 function onReacts(list){
   const now=Date.now();
   list.forEach(r=>{ if(PREV.reacts[r.sid]!==r.at){ const fresh=PREV.reacts[r.sid]!==undefined || now-r.at<4000; PREV.reacts[r.sid]=r.at;
-    if(fresh && now-r.at<8000 && isT()){ FX.floatEmoji(esc(r.e), esc(nameOf(r.sid,r.name))); FX.play('pop'); } } });
+    if(fresh && now-r.at<8000 && isT() && !S.state.reactsOff){ FX.floatEmoji(esc(r.e), esc(nameOf(r.sid,r.name))); FX.play('pop'); } } });
 }
 let lastReact=0;
-function sendReact(e){ const n=Date.now(); if(n-lastReact<1500) return; lastReact=n; B.react && B.react({sid:me.sid, name:me.name, e, at:n}); FX.floatEmoji(e); FX.play('pop'); }
+function sendReact(e){ if(S.state.reactsOff) return; const n=Date.now(); if(n-lastReact<1500) return; lastReact=n; B.react && B.react({sid:me.sid, name:me.name, e, at:n}); FX.floatEmoji(e); FX.play('pop'); }
 
 function onData(kind){
   fxEvents(kind);
@@ -1420,6 +1420,7 @@ function updatePanel(){
           <button class="btn cheer" data-cheer="🌟 فصل مبدع!">🌟 مبدعين</button>
           <button class="btn cheer" data-cheer="🚀 يلا نكمل بحماس!">🚀 حماس</button>
         </div>
+        <button class="btn ${S.state.reactsOff?'gold':'ghost'}" id="rxT" aria-pressed="${!S.state.reactsOff}">${S.state.reactsOff?'تفاعلات الطلاب متوقفة: اضغط للتشغيل':'إيقاف تفاعلات الطلاب بالإيموجي'}</button>
         ${L.confirmReset?`<div class="confirm"><span>ستُمسح الأسماء والنقاط. متأكد؟</span><button class="btn danger" id="rsYes">نعم، حصة جديدة</button><button class="btn ghost" id="rsNo">إلغاء</button></div>`:`<button class="btn ghost" id="rs">بدء حصة جديدة</button>`}
       </section>
       ${s.q?`<section class="pcard"><h3>إجابات هذا السؤال</h3>
@@ -1435,6 +1436,7 @@ function updatePanel(){
     $('#rt').onclick=()=>B.setState({stageAt:Date.now()});
     const rv=$('#reveal'); if(rv) rv.onclick=()=>B.setState({revealed:{[s.id]:true}});
     el.querySelectorAll('[data-cheer]').forEach(b=>b.onclick=()=>B.setState({cheer:{at:Date.now(), msg:b.dataset.cheer}}));
+    $('#rxT').onclick=()=>{ const off=!S.state.reactsOff; B.setState({reactsOff:off}); toast(off?'تم إيقاف تفاعلات الطلاب':'تم تشغيل تفاعلات الطلاب'); };
     const pk=$('#peek'); if(pk) pk.onclick=()=>{ L.peek = L.peek===s.id ? null : s.id; stageKey=''; render(); };
     updateMgr(); updateRosterCard();
     if($('#rs')) $('#rs').onclick=()=>{ L.confirmReset=true; updatePanel(); };
@@ -1447,7 +1449,7 @@ function updatePanel(){
       <section class="pcard"><div class="score-big"><div><h3>نقاطي</h3><span class="muted">${rank?`الترتيب ${rank} من ${sc.length}`:(S.state.session?'جارٍ تسجيل اسمك…':'في انتظار أن يدخل المعلم ويفتح الحصة…')}</span></div><b>${mine?mine.pts:0}</b></div>
         <div class="meter"><i style="width:${answered/qs*100}%;background:var(--teal)"></i></div><span class="muted">أجبت عن ${answered} من ${qs} سؤالاً</span></section>
       ${streak()>=2?`<section class="pcard streak"><b>🔥 ${streak()}</b><span>إجابات صحيحة متتالية! واصل</span></section>`:''}
-      <section class="pcard"><h3>تفاعل مع الحصة</h3><div class="reacts">${REACTS.map(e=>`<button class="react-btn" data-r="${e}" aria-label="أرسل ${e}">${e}</button>`).join('')}</div></section>
+      ${S.state.reactsOff?'':`<section class="pcard"><h3>تفاعل مع الحصة</h3><div class="reacts">${REACTS.map(e=>`<button class="react-btn" data-r="${e}" aria-label="أرسل ${e}">${e}</button>`).join('')}</div></section>`}
       <section class="pcard"><h3>لوحة الصدارة</h3>${lb(5)}</section>`;
     el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ sendReact(b.dataset.r); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); });
     $('#mgr').innerHTML=''; $('#roster').innerHTML='';
