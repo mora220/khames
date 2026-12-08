@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 </head>
 <body>
-<title>الميزان والقياسات</title>
+<title>الأشكال الهندسية</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -178,6 +178,42 @@ table.wt td .inp{min-width:84px;padding:.35em;font-size:1.05rem}
 .bfill{height:100%;border-radius:8px;transition:width .25s}
 .bfill.A{background:var(--teal)}.bfill.B{background:var(--saffron)}
 .chart-wrap{overflow-x:auto}
+/* rooms */
+.rooms{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.rooms figure{margin:0;background:var(--surface-2);border-radius:16px;padding:8px}
+svg.room{width:170px;height:auto;display:block}
+svg.room .g{stroke:var(--line);stroke-width:.6}
+svg.room .wall{fill:var(--surface);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+svg.room .zone{fill:var(--saffron);fill-opacity:.75;stroke:var(--brass-dark);stroke-width:1.5;stroke-dasharray:4 3;animation:dropIn .6s ease both}
+svg.room .dim{font-size:12px;font-weight:700;fill:var(--muted)}
+svg.room.hl{outline:3px solid var(--teal);outline-offset:4px;border-radius:6px}
+/* strip */
+.stripbox{display:grid;gap:10px;justify-items:center}
+svg.strip{width:100%;max-width:420px;height:auto;display:block}
+svg.strip .band{fill:var(--saffron-soft);stroke:var(--ink);stroke-width:1.2}
+svg.strip .tk{stroke:var(--ink);stroke-width:.8}
+svg.strip .fold{stroke:var(--teal);stroke-width:2;stroke-dasharray:3 3}
+svg.strip .lb{font-size:14px;font-weight:800;fill:var(--ink)}
+svg.strip .dm{font-size:11px;font-weight:700;fill:var(--teal)}
+svg.strip .pp{fill:var(--bad)}
+svg.tri{width:100%;max-width:360px;height:auto;display:block}
+svg.tri .tfill{fill:var(--teal-soft)}
+svg.tri .side{stroke-width:5;stroke-linecap:round}
+svg.tri .s1{stroke:#E0342F}svg.tri .s2{stroke:#F2B705}svg.tri .s3{stroke:#1F6FD1}
+svg.tri .broken{stroke-dasharray:2 0}
+svg.tri .sl{font-size:15px;font-weight:800;fill:var(--ink)}
+svg.tri .msg{font-size:14px;font-weight:800;fill:var(--good)}
+svg.tri .msg.no{fill:var(--bad)}
+.slider{display:grid;gap:4px;width:100%;max-width:360px;font-weight:600}
+.slider input{accent-color:var(--teal)}
+/* square cuts */
+.cutsbox{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+svg.cuts{width:200px;height:auto;display:block}
+svg.cuts .sqr{fill:none;stroke:var(--ink);stroke-width:2.5}
+svg.cuts .cut{stroke:var(--bad);stroke-width:3;stroke-linecap:round}
+svg.cuts .pl{font-size:14px;font-weight:800;fill:var(--ink)}
+.hero-geo{margin-top:18px;max-width:300px}
+.hero-geo svg.cuts{width:220px}
 /* ===== owl countdown card ===== */
 .owlt{position:fixed;left:max(22px,env(safe-area-inset-left,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;align-items:center;gap:6px;background:#fff;border-radius:28px;padding:10px 18px 10px 10px;
   box-shadow:0 24px 50px -22px rgba(14,124,112,.6),0 0 0 3px color-mix(in srgb,var(--teal) 25%,transparent);touch-action:none;user-select:none;cursor:grab;direction:rtl}
@@ -426,7 +462,7 @@ const FIREBASE_CONFIG = {
   appId: "1:793507341843:web:e33764a50db96c5554c1e6"
 };
 
-const ROOM = 'g5-measurement';
+const ROOM = 'g5-geometry-shapes';
 const ADMIN = { u: 'ragab', p: '141192' };
 const IDK = 'mw5_identity_v1';
 const FB_SOURCES = ['https://www.gstatic.com/firebasejs/10.12.2/','https://cdn.jsdelivr.net/npm/firebase@10.12.2/'];
@@ -657,107 +693,107 @@ function initPen(){ if(window.mrPen) return;
 /* ---------------- lesson content ---------------- */
 const ACTS = {
   0:{name:'الحصة', sub:'', cls:'a0'},
-  1:{name:'النشاط الأول', sub:'كتل الأشكال', cls:'a5'},
-  2:{name:'النشاط الثاني', sub:'القياسات الكبيرة', cls:'a6'},
-  3:{name:'النشاط الثالث', sub:'القياسات الصغيرة', cls:'a5'}
+  1:{name:'النشاط الأول', sub:'طلاء الجدران', cls:'a5'},
+  2:{name:'النشاط الثاني', sub:'شريط المثلث', cls:'a6'},
+  3:{name:'النشاط الثالث', sub:'مستقيمات تقطع المربع', cls:'a5'}
 };
 const LOSHU = [2,7,6,9,5,1,4,3,8];
 const HERO = [];
-/* masses used to tilt the balance: activity 1 in cubes, question 2 in ovals */
-const M1 = {C:1, B:2, P:5, Y:8}, M2 = {E:1, R:3, H:5};
-const REF1 = [{L:'B', R:'CC'}, {L:'P', R:'BBC'}];
 const STAGES = [
   {id:'lobby', act:0, min:2, title:'الانضمام والتهيئة', kind:'lobby'},
 
-  /* ===== النشاط الأول: كتل الأشكال ===== */
-  {id:'k1', act:1, min:1, title:'ثلاث كرات', viz:{bal:{m:M1, ref:REF1, L:'BBB', A:'CCCCCC'}},
-   prompt:'كتلة الكرة تساوي كتلة مكعبين، وكتلة الهرم تساوي كتلة كرتين ومكعب. كم مكعباً نضع في الكفة الأخرى ليتعادل الميزان؟',
-   q:{type:'num', fields:[{l:'عدد المكعبات',a:6}]},
-   explain:'كل كرة = 2 مكعب، إذن 3 كرات = 3 × 2 = 6 مكعبات.'},
+  /* ===== النشاط الأول: طلاء الجدران ===== */
+  {id:'w1', act:1, min:3, title:'الغرفة المستطيلة', viz:{rooms:{which:[0]}},
+   prompt:'أرضية الغرفة طولها 8 م وعرضها 6 م. سنحرّك الأثاث <b>2 م</b> بعيداً عن كل الجدران. ما بُعدا المنطقة التي يوضع فيها الأثاث؟ وما مساحتها؟',
+   q:{type:'num', fields:[{l:'الطول (م)',a:4},{l:'العرض (م)',a:2},{l:'المساحة (م²)',a:8}]},
+   explain:'نطرح 2 م من كل جهة: الطول 8 − 2 − 2 = 4 م، والعرض 6 − 2 − 2 = 2 م، والمساحة 4 × 2 = 8 م².'},
 
-  {id:'k2', act:1, min:2, title:'الهرم', viz:{bal:{m:M1, ref:REF1, L:'P', A:'CCCCC'}},
-   prompt:'كم مكعباً نضع في الكفة الأخرى ليتعادل الميزان مع الهرم؟',
-   q:{type:'num', fields:[{l:'عدد المكعبات',a:5}]},
-   explain:'الهرم = كرتان + مكعب = 2 + 2 + 1 = 5 مكعبات.'},
+  {id:'w2', act:1, min:1, title:'الممر حول الجدران', viz:{rooms:{which:[0]}},
+   prompt:'ما مساحة الجزء الفارغ بجانب الجدران في الغرفة المستطيلة، الذي سيقف فيه العامل ليطلي؟',
+   q:{type:'num', fields:[{l:'المساحة (م²)',a:40}]},
+   explain:'مساحة الأرضية 8 × 6 = 48 م²، ومنطقة الأثاث 8 م²، إذن الممر 48 − 8 = 40 م².'},
 
-  {id:'k3', act:1, min:2, title:'أربعة مكعبات', viz:{bal:{m:M1, ref:REF1, L:'CCCC', A:'BB'}},
-   prompt:'كم كرة كتلتها تساوي كتلة <b>أربعة</b> مكعبات؟',
-   q:{type:'num', fields:[{l:'عدد الكرات',a:2}]},
-   explain:'كل كرة = 2 مكعب، و 4 ÷ 2 = 2 كرة.'},
+  {id:'w3', act:1, min:2, title:'الجدار المائل', viz:{rooms:{which:[1]}},
+   prompt:'كيف نرسم بدقة حدّ منطقة الأثاث أمام <b>الجدار المائل</b>؟ (كل 1 سم في الرسم = 1 م)',
+   q:{type:'choice', opts:['نرسم خطاً موازياً للجدار المائل يبعد عنه 2 سم بشكل عمودي','ننزل 2 سم رأسياً من كل نقطة على الجدار','نرسم خطاً أفقياً على بعد 2 سم من الجدار','لا نترك مسافة عند الجدار المائل'], a:0},
+   explain:'البعد عن الجدار يُقاس دائماً عمودياً عليه، لذلك يكون حدّ المنطقة موازياً للجدار المائل على بعد 2 سم في الرسم.'},
 
-  {id:'k4', act:1, min:2, title:'هرمان', viz:{bal:{m:M1, ref:REF1, L:'PP', A:'BBBBB'}},
-   prompt:'كم كرة كتلتها تساوي كتلة <b>هرمين</b>؟',
-   q:{type:'num', fields:[{l:'عدد الكرات',a:5}]},
-   explain:'الهرمان = 5 + 5 = 10 مكعبات، و 10 ÷ 2 = 5 كرات.'},
+  {id:'w4', act:1, min:2, title:'شكل منطقة الأثاث', viz:{rooms:{which:[1,2,3], hl:[2]}},
+   prompt:'في الغرفة ذات الجدار المدبّب (الغرفة الوسطى)، ما شكل المنطقة التي يوضع فيها الأثاث؟',
+   q:{type:'choice', opts:['خماسي مثل شكل الغرفة','مستطيل','مثلث','لا توجد منطقة'], a:2},
+   explain:'عندما نبتعد 2 م عن كل جدار يختفي بعض أطراف الشكل، فتصبح المنطقة الداخلية في الغرفة المدبّبة مثلثاً صغيراً. شكل المنطقة لا يكون دائماً مثل شكل الغرفة.'},
 
-  {id:'k5', act:1, min:2, title:'تواليف مختلفة', viz:{bal:{m:M1, ref:REF1, L:'PP'}},
-   prompt:'كتلة الهرمين تساوي 10 مكعبات. أيّ التواليف الآتية <b>لا</b> تعادل هرمين؟',
-   q:{type:'choice', opts:['5 كرات','هرم + كرتان + مكعب','هرم + 3 كرات','10 مكعبات'], a:2},
-   explain:'هرم + 3 كرات = 5 + 6 = 11 مكعباً، وهي أكثر من 10. أما التواليف الأخرى فكل منها 10 مكعبات.'},
+  /* ===== النشاط الثاني: شريط المثلث ===== */
+  {id:'t1', act:2, min:3, title:'هل يتكوّن مثلث؟', viz:{strip:{a:8, x:2}},
+   prompt:'شريط طوله 24 سم، والنقطة س على بعد <b>8 سم</b> من أ. نطوي الشريط عند س وعند ص ليلتقي أ و ب. إذا كانت ص على بعد <b>2 سم</b> من ب، لماذا لا يتكوّن مثلث؟',
+   q:{type:'choice', opts:['لأن 8 + 2 أصغر من 14','لأن 8 + 14 أكبر من 2','لأن 2 عدد زوجي','لأن الشريط قصير'], a:0},
+   explain:'الأضلاع 8 و 14 و 2. مجموع الضلعين القصيرين 8 + 2 = 10 أصغر من 14، فلا يصل الطرفان إلى بعضهما.'},
 
-  {id:'k6', act:1, min:2, title:'الأسطوانة', viz:{bal:{m:M1, ref:[{L:'Y', R:'BPC'}], L:'Y', A:'CCCCCCCC'}},
-   prompt:'كتلة الأسطوانة تساوي كتل هرم ومكعب وكرة معاً. كم مكعباً يعادل كتلة الأسطوانة؟',
-   q:{type:'num', fields:[{l:'عدد المكعبات',a:8}]},
-   explain:'هرم + مكعب + كرة = 5 + 1 + 2 = 8 مكعبات.'},
+  {id:'t2', act:2, min:2, title:'أطوال الأضلاع', viz:{strip:{a:8, x:6}},
+   prompt:'س على بعد 8 سم من أ، وص على بعد <b>6 سم</b> من ب. ما أطوال أضلاع المثلث؟',
+   q:{type:'num', fields:[{l:'أ س',a:8},{l:'س ص',a:10},{l:'ص ب',a:6}]},
+   explain:'أ س = 8، وص ب = 6، والباقي س ص = 24 − 8 − 6 = 10 سم.'},
 
-  {id:'k7', act:1, min:2, title:'الأشكال البيضوية', viz:{bal:{m:M2, ref:[{L:'H', R:'REE'}, {L:'HE', R:'RR'}], L:'HER', A:'EEEEEEEEE'}},
-   prompt:'من الميزانين: كم شكلاً بيضوياً نحتاج كي يتعادل الميزان؟',
-   hint:'عوّض عن المسدس من الميزان الأول في الميزان الثاني، لتعرف كم بيضوياً يساوي المستطيل.',
-   q:{type:'num', fields:[{l:'عدد الأشكال البيضوية',a:9}]},
-   explain:'من الميزانين: مستطيل + 3 بيضوي = 2 مستطيل، إذن المستطيل = 3 بيضوي، والمسدس = 3 + 2 = 5 بيضوي. في الكفة: مسدس + بيضوي + مستطيل = 5 + 1 + 3 = 9 أشكال بيضوية.'},
+  {id:'t3', act:2, min:1, title:'نوع المثلث', viz:{strip:{a:8, x:6}},
+   prompt:'ما نوع المثلث الذي أطوال أضلاعه 6 و 8 و 10 سم حسب زواياه؟',
+   q:{type:'choice', opts:['حاد الزوايا','قائم الزاوية','منفرج الزاوية'], a:1},
+   explain:'المثلث 6 ، 8 ، 10 قائم الزاوية (ضعف المثلث الشهير 3 ، 4 ، 5). جرّب بالشريط ثم تحقق بزاوية الورقة.'},
 
-  /* ===== النشاط الثاني: القياسات الكبيرة ===== */
-  {id:'b1', act:2, min:2, title:'الفيل والجرابيع', viz:{facts:[['🐘','ذكر الفيل الإفريقي','نحو 6,000 كجم'],['🐭','الجربوع الصغير','نحو 60 جم']]},
-   prompt:'«تساوي كتلة ذكر الفيل الإفريقي كتلة 100,000 جربوع صغير تقريباً». هل العبارة ممكنة؟',
-   q:{type:'choice', opts:['ممكنة: 100,000 × 60 جم = 6,000 كجم','غير ممكنة: الجرابيع أثقل بكثير','غير ممكنة: الفيل أثقل بكثير','ممكنة: 100,000 × 60 جم = 600 كجم'], a:0},
-   explain:'100,000 × 60 = 6,000,000 جم، وبالقسمة على 1,000 نحصل على 6,000 كجم، وهي كتلة الفيل تقريباً.'},
+  {id:'t4', act:2, min:1, title:'متطابق الأضلاع', viz:{strip:{a:8}},
+   prompt:'س على بعد 8 سم من أ. على أي بُعد من ب نضع ص ليكون المثلث <b>متطابق الأضلاع</b>؟',
+   q:{type:'num', fields:[{l:'بُعد ص عن ب (سم)',a:8}]},
+   explain:'نحتاج ثلاثة أضلاع متساوية: 24 ÷ 3 = 8 سم لكل ضلع، إذن ص على بعد 8 سم من ب.'},
 
-  {id:'b2', act:2, min:2, title:'من الرياض إلى تبوك', viz:{facts:[['🧍','طول الطالب في عمرك','نحو 1.4 م'],['🛣️','من الرياض إلى تبوك','نحو 1,300 كم']]},
-   prompt:'إذا تمدد <b>100,000</b> طالب طولياً على الأرض، فكم كيلومتراً يكون طول امتدادهم؟',
-   q:{type:'num', fields:[{l:'الطول بالكيلومتر',a:140}]},
-   explain:'100,000 × 1.4 = 140,000 م = 140 كم. وهذا أقل بكثير من 1,300 كم، فالعبارة غير ممكنة.'},
+  {id:'t5', act:2, min:2, title:'المهمة 1: متى يتكوّن المثلث؟', viz:{strip:{a:8}},
+   prompt:'س على بعد 8 سم من أ. ما <b>أصغر</b> و<b>أكبر</b> بُعد لـ ص عن ب (بالسنتيمترات الكاملة) يتكوّن عنده مثلث؟',
+   q:{type:'num', fields:[{l:'أصغر بُعد (سم)',a:5},{l:'أكبر بُعد (سم)',a:11}]},
+   explain:'عند 4 سم: 8 + 4 = 12 يساوي الضلع الثالث فيُسطّح المثلث. وعند 12 سم: 8 + 4 = 12 أيضاً. إذن يتكوّن المثلث من 5 إلى 11 سم.'},
 
-  {id:'b3', act:2, min:2, title:'مليون نبضة', viz:{facts:[['❤️','نبض القلب','نحو 80 نبضة في الدقيقة'],['✈️','الرياض إلى لندن','نحو 7 ساعات']]},
-   prompt:'«إذا عددت نبضات قلبك في رحلة من الرياض إلى لندن، فستتجاوز المليون نبضة». هل العبارة ممكنة؟',
-   q:{type:'choice', opts:['ممكنة: نحو 1,200,000 نبضة','غير ممكنة: نحو 33,600 نبضة فقط','ممكنة: نحو 3,360,000 نبضة','غير ممكنة: نحو 560 نبضة فقط'], a:1},
-   explain:'في الساعة 80 × 60 = 4,800 نبضة، وفي 7 ساعات 4,800 × 7 = 33,600 نبضة، وهي أقل بكثير من مليون.'},
+  {id:'t6', act:2, min:2, title:'المهمة 2: س على بعد 6 سم', viz:{strip:{a:6}},
+   prompt:'الآن س على بعد <b>6 سم</b> من أ. ما أصغر وأكبر بُعد لـ ص عن ب (بالسنتيمترات الكاملة) يتكوّن عنده مثلث؟',
+   q:{type:'num', fields:[{l:'أصغر بُعد (سم)',a:7},{l:'أكبر بُعد (سم)',a:11}]},
+   explain:'الأضلاع 6 و (18 − البُعد) و البُعد. عند 6 سم: 6 + 6 = 12 لا يكفي، وعند 12 سم: 6 + 6 = 12 لا يكفي. إذن من 7 إلى 11 سم.'},
 
-  {id:'b4', act:2, min:2, title:'خزان الماء', viz:{facts:[['🧊','1 م³ من الماء','كتلته 1,000 كجم'],['🎒','الطالب في عمرك','نحو 40 كجم']]},
-   prompt:'خزان أبعاده 10 م × 10 م × 10 م مملوء بالماء. ما كتلة الماء بالكيلوجرام؟',
-   q:{type:'num', fields:[{l:'كتلة الماء (كجم)',a:1000000}]},
-   explain:'الحجم 10 × 10 × 10 = 1,000 م³، والكتلة 1,000 × 1,000 = 1,000,000 كجم. أما 10,000 طالب فكتلتهم نحو 400,000 كجم، فالعبارة غير ممكنة.'},
+  {id:'t7', act:2, min:1, title:'المهمة 3: الشرط', 
+   prompt:'ما الشرط الضروري لتكوين مثلث من ثلاث قطع مستقيمة؟',
+   q:{type:'choice', opts:['أن تكون الأطوال الثلاثة زوجية','أن يكون مجموع طولي أي ضلعين أكبر من طول الضلع الثالث','أن يكون مجموع الأطوال 24','أن تكون الأطوال متساوية'], a:1},
+   explain:'إذا كان مجموع ضلعين يساوي الثالث أو أقل منه فلا يلتقي الطرفان. هذا الشرط اسمه متباينة المثلث.'},
 
-  {id:'b5', act:2, min:2, title:'300 مليون ثانية', viz:{facts:[['📅','السنة','نحو 31,500,000 ثانية']]},
-   prompt:'«يوجد طالب في الصف عمره أكثر من 300 مليون ثانية». كم سنة تقريباً تساوي 300 مليون ثانية (لأقرب سنة)؟',
-   q:{type:'num', fields:[{l:'عدد السنوات',a:10}]},
-   explain:'300,000,000 ÷ 31,500,000 ≈ 9.5، أي نحو 10 سنوات. طلاب الصف الخامس أعمارهم 10 سنوات أو أكثر، فالعبارة ممكنة.'},
+  /* ===== النشاط الثالث: مستقيمات تقطع المربع ===== */
+  {id:'c1', act:3, min:1, title:'قطعة واحدة: ضلعان متجاوران', viz:{cuts:[[[0,.45,.45,0]]]},
+   prompt:'قطعة مستقيمة واحدة تصل بين ضلعين <b>متجاورين</b> في المربع. إلى أي الأشكال تقسمه؟',
+   q:{type:'choice', opts:['مثلثان','مثلث وشكل خماسي','رباعيان','مثلث ورباعي'], a:1},
+   explain:'تقطع القطعة ركناً من المربع فيتكوّن مثلث، ويبقى شكل له 5 أضلاع.'},
 
-  /* ===== النشاط الثالث: القياسات الصغيرة ===== */
-  {id:'s1', act:3, min:1, title:'الميكرون بالأمتار', viz:{units:true},
-   prompt:'كل مليون ميكرون يساوي متراً واحداً. كم يساوي الميكرون الواحد بالأمتار؟',
-   q:{type:'choice', opts:['0.001 م','0.0001 م','0.000001 م','0.01 م'], a:2},
-   explain:'1 م = 1,000,000 ميكرون، إذن 1 ميكرون = 1 ÷ 1,000,000 = 0.000001 م.'},
+  {id:'c2', act:3, min:1, title:'قطعة واحدة: ضلعان متقابلان', viz:{cuts:[[[.3,0,.65,1]]]},
+   prompt:'قطعة مستقيمة واحدة تصل بين ضلعين <b>متقابلين</b>. إلى أي الأشكال تقسم المربع؟',
+   q:{type:'choice', opts:['مثلث وخماسي','رباعيان','مثلثان','مثلث ورباعي'], a:1},
+   explain:'كل جزء له 4 أضلاع: ضلع من القطعة وثلاثة من المربع.'},
 
-  {id:'s2', act:3, min:2, title:'المليمتر والسنتيمتر', viz:{units:true},
-   prompt:'كم ميكروناً في المليمتر الواحد؟ وكم ميكروناً في السنتيمتر الواحد؟',
-   q:{type:'num', fields:[{l:'1 مم = ؟ ميكرون',a:1000},{l:'1 سم = ؟ ميكرون',a:10000}]},
-   explain:'1 م = 1,000 مم، و 1,000,000 ÷ 1,000 = 1,000 ميكرون. و 1 م = 100 سم، و 1,000,000 ÷ 100 = 10,000 ميكرون. إذن 1 ميكرون = 0.001 مم = 0.0001 سم.'},
+  {id:'c3', act:3, min:2, title:'قطعتان متوازيتان', viz:{cuts:[[[0,.4,.4,0],[0,.8,.8,0]]]},
+   prompt:'قطعتان لا تتقاطعان، كلتاهما تصل بين الضلعين نفسيهما المتجاورين (كما في الرسم). ما المضلعات الثلاثة الناتجة؟',
+   q:{type:'choice', opts:['مثلث ورباعي وخماسي','ثلاثة مثلثات','مثلثان وخماسي','ثلاثة رباعيات'], a:0},
+   explain:'القطعة الأولى تقطع مثلثاً، والجزء بين القطعتين رباعي، والباقي خماسي. هذا هو الوضع الأول في الكتاب.'},
 
-  {id:'s3', act:3, min:2, title:'ورقة الطباعة', viz:{facts:[['📦','عبوة ورق الطباعة','500 ورقة سمكها 5 سم']]},
-   prompt:'ما سمك الورقة الواحدة بالميكرون؟',
-   hint:'حوّل 5 سم إلى ميكرون أولاً.',
-   q:{type:'num', fields:[{l:'سمك الورقة (ميكرون)',a:100}]},
-   explain:'5 سم = 50,000 ميكرون، و 50,000 ÷ 500 = 100 ميكرون للورقة.'},
+  {id:'c4', act:3, min:2, title:'ركنان متقابلان', viz:{cuts:[[[0,.35,.35,0],[.65,1,1,.65]]]},
+   prompt:'قطعتان تقطعان <b>ركنين متقابلين</b> من المربع. ما المضلعات الناتجة؟',
+   q:{type:'choice', opts:['مثلثان وخماسي','مثلثان وسداسي','ثلاثة رباعيات','مثلث ورباعيان'], a:1},
+   explain:'كل قطعة تزيد عدد رؤوس الجزء الأوسط رأساً واحداً: 4 + 1 + 1 = 6، فيكون الأوسط سداسياً ومعه مثلثان.'},
 
-  {id:'s4', act:3, min:1, title:'أصغر من البكتيريا', viz:{facts:[['🦠','البكتيريا','من 1 إلى 5 ميكرون'],['🩸','خلية الدم الحمراء','نحو 8 ميكرون']]},
-   prompt:'أيّ الأشياء الآتية في الطبيعة <b>أصغر</b> من البكتيريا؟',
-   q:{type:'choice', opts:['خلية الدم الحمراء','الفيروسات','شعرة الإنسان','حبة الرمل'], a:1},
-   explain:'معظم الفيروسات أصغر من 0.3 ميكرون. أما شعرة الإنسان فسمكها نحو 70 ميكروناً، وحبة الرمل أكبر من ذلك.'},
+  {id:'c5', act:3, min:2, title:'أكبر عدد أضلاع', 
+   prompt:'بقطعتين مستقيمتين <b>لا تتقاطعان</b> داخل المربع، ما أكبر عدد أضلاع لمضلع يمكن أن ينتج؟',
+   q:{type:'num', fields:[{l:'عدد الأضلاع',a:6}]},
+   explain:'كل قطعة تقطع ركناً تضيف ضلعاً واحداً للجزء الأوسط، فأكبر عدد 4 + 2 = 6 أضلاع (سداسي).'},
 
-  {id:'s5', act:3, min:2, title:'الترانزستور', viz:{facts:[['💻','1 ميكرون','1,000 نانومتر']]},
-   prompt:'إذا كان طول ترانزستور داخل معالج الحاسوب <b>5 نانومتر</b>، فكم ترانزستوراً يصطف بجانب بعضه في ميكرون واحد؟',
-   q:{type:'num', fields:[{l:'عدد الترانزستورات',a:200}]},
-   explain:'1,000 ÷ 5 = 200 ترانزستور. إذن يمكن أن يكون طول الترانزستور أصغر من ميكرون واحد بكثير.'},
+  {id:'c6', act:3, min:1, title:'قطعتان متقاطعتان', viz:{cuts:[[[.5,0,.5,1],[0,.5,1,.5]],[[0,0,1,1],[1,0,0,1]]]},
+   prompt:'عندما تتقاطع القطعتان داخل المربع يصبح عدد الأجزاء:',
+   q:{type:'num', fields:[{l:'عدد الأجزاء',a:4}]},
+   explain:'تتقاطع القطعتان في نقطة داخل المربع فتقسمانه إلى 4 مضلعات، مثل أربعة رباعيات (علامة +) أو أربعة مثلثات (القطران).'},
+
+  {id:'c7', act:3, min:2, title:'القطران', viz:{cuts:[[[0,0,1,1],[1,0,0,1]]]},
+   prompt:'إذا كانت القطعتان المتقاطعتان هما <b>قطرا المربع</b>، فما المضلعات الأربعة الناتجة؟',
+   q:{type:'choice', opts:['أربعة رباعيات','أربعة مثلثات','مثلثان ورباعيان','أربعة خماسيات'], a:1},
+   explain:'كل قطر يصل بين ركنين، فيتكوّن 4 مثلثات متطابقة.'},
 
   {id:'end', act:0, min:2, title:'الختام والتكريم', kind:'end'}
 ];
@@ -1026,10 +1062,10 @@ function renderLogin(){
   $('#app').innerHTML = `
   <section class="login" id="login">
     <div class="login-hero">
-      <div class="eyebrow">موهبة للصف الخامس: وحدة القياس</div>
-      <h1>الميزان والقياسات</h1>
-      <p class="muted">ثلاثة أنشطة في 35 دقيقة: نوازن الأشكال على الميزان، ونختبر قياسات كبيرة جداً، ثم نصغّر حتى الميكرون. كل إجابة صحيحة تمنحك 10 نقاط، وأسرع الإجابات الصحيحة تحصل على نقاط إضافية.</p>
-      <div class="hero-bal">${balanceSVG({L:'B',R:'CC',m:M1,from:-11,cls:'animate'})}<p class="hero-cap">كرة واحدة = مكعبان</p></div>
+      <div class="eyebrow">موهبة للصف الخامس: الأشكال الهندسية</div>
+      <h1>الأشكال الهندسية</h1>
+      <p class="muted">ثلاثة أنشطة في 35 دقيقة: نحدد مكان الأثاث في الغرف، ونطوي شريطاً لنكوّن مثلثات، ونقطع المربع بمستقيمات. كل إجابة صحيحة تمنحك 10 نقاط، وأسرع الإجابات الصحيحة تحصل على نقاط إضافية.</p>
+      <div class="hero-geo"><div class="cutsbox">${cutsSVG([[0,.4,.4,0],[0,.8,.8,0]], true)}</div><p class="hero-cap">قطعتان مستقيمتان، ثلاثة مضلعات</p></div>
       <p class="credit">إعداد المعلم: محمد رجب</p>
       <p class="credit" id="netLogin"></p>
     </div>
@@ -1051,7 +1087,7 @@ function renderLogin(){
       </details>
     </div>
   </section>`;
-  L.pick=null; rosterLoginKey=''; updateRosterLogin(); mountBalances();
+  L.pick=null; rosterLoginKey=''; updateRosterLogin();
   $('#fStu').onsubmit=e=>{ e.preventDefault(); let sid, n;
     if(S.roster.length){
       const r=S.roster.find(x=>x.id===L.pick);
@@ -1102,7 +1138,7 @@ function buildShell(){
   $('#app').innerHTML = `
   <header class="top">
     <div class="brand"><div class="logo">${'<i></i>'.repeat(9)}</div>
-      <div><h1>الميزان والقياسات</h1><small>موهبة للصف الخامس، أ. محمد رجب</small></div></div>
+      <div><h1>الأشكال الهندسية</h1><small>موهبة للصف الخامس، أ. محمد رجب</small></div></div>
     <div class="who" id="who"></div>
   </header>
   <div id="demo"></div>
@@ -1157,6 +1193,9 @@ function drawStage(s, mine){
     if(s.viz && s.viz.area) body += areaHTML(s.viz.area, rev);
     if(s.viz && s.viz.trees) body += treesHTML(s.viz, rev);
     if(s.viz && s.viz.bal) body += balancesHTML(s, rev);
+    if(s.viz && s.viz.rooms) body += roomsHTML(s.viz.rooms, rev);
+    if(s.viz && s.viz.strip) body += stripHTML(s, rev);
+    if(s.viz && s.viz.cuts) body += cutsHTML(s.viz, rev);
     if(s.viz && s.viz.facts) body += factsHTML(s.viz);
     if(s.viz && s.viz.units) body += unitsHTML();
     if(s.viz && s.viz.grid) body += `<div class="ngwrap" id="ngviz"></div>`;
@@ -1176,6 +1215,7 @@ function drawStage(s, mine){
   if(s.viz && s.viz.compare) mountCompare($('#viz'), rev);
   if(s.viz && s.viz.grid) mountNumGrid($('#ngviz'), s, rev);
   if(s.viz && s.viz.bal) mountBalances();
+  if(s.viz && s.viz.strip) mountStrip(s);
   if(s.viz && s.viz.lab){ L.lab=L.lab||{slots:[3,5,2,4,6,1]}; mountDigits($('#labviz'), L.lab, {chips:true, info:true}); }
   if(s.q) mountAnswer(s, mine, rev);
   tick();
@@ -1314,6 +1354,136 @@ function unitsHTML(){
   const steps=[['1','متر'],['100','سنتيمتر'],['1,000','مليمتر'],['1,000,000','ميكرون']];
   return `<div class="units" aria-label="سلم التحويل بين وحدات الطول">${steps.map(([n,u],i)=>`<div class="unit u${i}"><b class="math">${n}</b><span>${u}</span></div>`).join('<span class="unit-eq">=</span>')}</div>`;
 }
+
+/* ---------- geometry helpers: clip a polygon by a half-plane ---------- */
+function clipHalf(poly, a, b, c){ /* keep a*x+b*y+c >= 0 */
+  const out=[], f=p=>a*p[0]+b*p[1]+c;
+  for(let i=0;i<poly.length;i++){ const P=poly[i], Q=poly[(i+1)%poly.length], fp=f(P), fq=f(Q);
+    if(fp>=0) out.push(P);
+    if((fp>=0)!==(fq>=0)){ const t=fp/(fp-fq); out.push([P[0]+t*(Q[0]-P[0]), P[1]+t*(Q[1]-P[1])]); } }
+  return out;
+}
+const polyArea = P => Math.abs(P.reduce((s,p,i)=>{ const q=P[(i+1)%P.length]; return s+p[0]*q[1]-q[0]*p[1]; },0))/2;
+function insetPoly(P, d){ /* region of a convex polygon at distance >= d from every wall */
+  const cx=P.reduce((s,p)=>s+p[0],0)/P.length, cy=P.reduce((s,p)=>s+p[1],0)/P.length; let R=P.slice();
+  for(let i=0;i<P.length;i++){ const A=P[i], B=P[(i+1)%P.length]; let a=B[1]-A[1], b=A[0]-B[0]; const L=Math.hypot(a,b); a/=L; b/=L; let c=-(a*A[0]+b*A[1]);
+    if(a*cx+b*cy+c<0){ a=-a; b=-b; c=-c; } R=clipHalf(R,a,b,c-d); if(!R.length) break; }
+  return R;
+}
+function simplify(P){ /* drop repeated and collinear points */
+  const Q=P.filter((p,i)=>{ const q=P[(i+1)%P.length]; return Math.hypot(p[0]-q[0],p[1]-q[1])>1e-6; });
+  return Q.filter((p,i)=>{ const a=Q[(i+Q.length-1)%Q.length], c=Q[(i+1)%Q.length]; return Math.abs((p[0]-a[0])*(c[1]-a[1])-(p[1]-a[1])*(c[0]-a[0]))>1e-6; });
+}
+function cutSquare(cuts){ /* pieces of the unit square cut by full chords */
+  let pieces=[[[0,0],[1,0],[1,1],[0,1]]];
+  cuts.forEach(([x1,y1,x2,y2])=>{ const a=y2-y1, b=x1-x2, c=-(a*x1+b*y1); const nx=[];
+    pieces.forEach(p=>{ [clipHalf(p,a,b,c), clipHalf(p,-a,-b,-c)].forEach(q=>{ q=simplify(q); if(q.length>=3 && polyArea(q)>1e-6) nx.push(q); }); });
+    pieces=nx; });
+  return pieces;
+}
+const POLY_NAME={3:'مثلث',4:'رباعي',5:'خماسي',6:'سداسي'};
+
+/* ---------- activity 1: room floors and the furniture zone ---------- */
+const ROOMS=[[[0,0],[6,0],[6,8],[0,8]],[[0,0],[3.5,0],[6,2.8],[6,8],[0,8]],[[0,0],[2.3,0],[6,4],[2.8,8],[0,8]],[[1,0],[5,0],[6,1],[6,6.6],[4.6,8],[2,8],[0,6],[0,1]]];
+function roomSVG(P, showZone, hl){
+  const k=22, pad=26, W=6*k+pad*2, H=8*k+pad*2, pt=p=>`${(pad+p[0]*k).toFixed(1)},${(pad+p[1]*k).toFixed(1)}`;
+  let grid=''; for(let x=0;x<=6;x++) grid+=`<line x1="${pad+x*k}" y1="${pad}" x2="${pad+x*k}" y2="${pad+8*k}" class="g"/>`; for(let y=0;y<=8;y++) grid+=`<line x1="${pad}" y1="${pad+y*k}" x2="${pad+6*k}" y2="${pad+y*k}" class="g"/>`;
+  const Z=showZone?simplify(insetPoly(P,2)):null;
+  return `<svg class="room ${hl?'hl':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="أرضية غرفة">
+    ${grid}
+    <polygon points="${P.map(pt).join(' ')}" class="wall"/>
+    ${Z?`<polygon points="${Z.map(pt).join(' ')}" class="zone"/>`:''}
+    <text x="${pad+3*k}" y="${H-6}" text-anchor="middle" class="dim">6 م</text>
+    <text x="${pad-10}" y="${pad+4*k}" text-anchor="middle" class="dim" transform="rotate(-90 ${pad-10} ${pad+4*k})">8 م</text>
+  </svg>`;
+}
+function roomsHTML(v, rev){
+  return `<div class="rooms">${(v.which||[0,1,2,3]).map(i=>`<figure>${roomSVG(ROOMS[i], rev, (v.hl||[]).includes(i))}</figure>`).join('')}</div>
+    <p class="muted" style="margin:0;font-size:.88rem">كل مربع صغير = 1 متر. ${rev?'المنطقة الملوّنة هي مكان الأثاث: كل نقطة فيها تبعد 2 م على الأقل عن كل جدار.':''}</p>`;
+}
+
+/* ---------- activity 2: the 24 cm strip ---------- */
+function stripTri(a, x){ /* strip 24 cm: A--(a)--S, then S--(d)--P--(x)--B */
+  const d=24-a-x; if(d<=0) return {ok:false, d, why:'bad'};
+  const sides=[a,d,x].sort((p,q)=>p-q);
+  if(sides[0]+sides[1]<sides[2]) return {ok:false, d, why:'gap'};
+  if(sides[0]+sides[1]===sides[2]) return {ok:false, d, why:'flat'};
+  const ax=(a*a-x*x+d*d)/(2*d), ay=Math.sqrt(Math.max(0,a*a-ax*ax));
+  const L=sides[2]**2, R=sides[0]**2+sides[1]**2;
+  const ang = L===R?'قائم الزاوية':L>R?'منفرج الزاوية':'حاد الزوايا';
+  const sd = a===d&&d===x?'متطابق الأضلاع':(a===d||d===x||a===x)?'متطابق الضلعين':'مختلف الأضلاع';
+  return {ok:true, d, ax, ay, ang, sd};
+}
+function stripSVG(a, x){
+  const u=13, W=24*u+40, ox=20;
+  const ticks=[...Array(13)].map((_,i)=>`<line x1="${ox+i*2*u}" y1="20" x2="${ox+i*2*u}" y2="36" class="tk"/>`).join('');
+  /* RTL like the book: A on the right */
+  const X=cm=>ox+(24-cm)*u;
+  return `<svg class="strip" viewBox="0 0 ${W} 70" role="img" aria-label="شريط طوله 24 سم">
+    <rect x="${ox}" y="20" width="${24*u}" height="16" class="band"/>
+    <rect x="${X(a)}" y="20" width="${a*u}" height="16" fill="#E0342F" fill-opacity=".28"/>
+    ${x!=null?`<rect x="${X(24-x)}" y="20" width="${(24-a-x)*u}" height="16" fill="#F2B705" fill-opacity=".35"/><rect x="${X(24)}" y="20" width="${x*u}" height="16" fill="#1F6FD1" fill-opacity=".25"/>`:''}${ticks}
+    <text x="${X(0)}" y="58" text-anchor="middle" class="lb">أ</text>
+    <text x="${X(a)}" y="58" text-anchor="middle" class="lb">س</text>
+    ${x!=null?`<circle cx="${X(24-x)}" cy="28" r="5" class="pp"/><text x="${X(24-x)}" y="58" text-anchor="middle" class="lb">ص</text>`:''}
+    <text x="${X(24)}" y="58" text-anchor="middle" class="lb">ب</text>
+    <line x1="${X(a)}" y1="12" x2="${X(a)}" y2="44" class="fold"/>
+    <text x="${(X(0)+X(a))/2}" y="13" text-anchor="middle" class="dm">${a} سم</text>
+  </svg>`;
+}
+function triSVG(a, x){
+  const r=stripTri(a,x), k=14, W=300, H=190, base=150;
+  if(!r.ok){
+    const msg = r.why==='flat' ? 'تنطبق الأضلاع على مستقيم واحد: لا يتكوّن مثلث' : 'طرفا الشريط لا يلتقيان: لا يتكوّن مثلث';
+    const d=Math.max(1,r.d), sx=(W-d*k)/2;
+    return `<svg class="tri" viewBox="0 0 ${W} ${H}" role="img" aria-label="${msg}">
+      <line x1="${sx}" y1="${base}" x2="${sx+d*k}" y2="${base}" class="side s2"/>
+      <line x1="${sx}" y1="${base}" x2="${sx+Math.cos(Math.PI/3)*a*k*.9}" y2="${base-Math.sin(Math.PI/3)*a*k*.9}" class="side s1 broken"/>
+      <line x1="${sx+d*k}" y1="${base}" x2="${sx+d*k-Math.cos(Math.PI/3)*x*k*.9}" y2="${base-Math.sin(Math.PI/3)*x*k*.9}" class="side s3 broken"/>
+      <text x="${W/2}" y="${H-8}" text-anchor="middle" class="msg no">${msg}</text></svg>`;
+  }
+  const sc=Math.min(k, 260/Math.max(r.d, a, x)), sx=(W-r.d*sc)/2;
+  const S=[sx,base], Pp=[sx+r.d*sc,base], A=[sx+r.ax*sc, base-r.ay*sc];
+  const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+  const m1=mid(S,A), m2=mid(S,Pp), m3=mid(Pp,A);
+  return `<svg class="tri" viewBox="0 0 ${W} ${H}" role="img" aria-label="مثلث أضلاعه ${a} و ${r.d} و ${x} سم">
+    <polygon points="${[S,Pp,A].map(p=>p.join(',')).join(' ')}" class="tfill"/>
+    <line x1="${S[0]}" y1="${S[1]}" x2="${A[0]}" y2="${A[1]}" class="side s1"/>
+    <line x1="${S[0]}" y1="${S[1]}" x2="${Pp[0]}" y2="${Pp[1]}" class="side s2"/>
+    <line x1="${Pp[0]}" y1="${Pp[1]}" x2="${A[0]}" y2="${A[1]}" class="side s3"/>
+    <text x="${m1[0]-14}" y="${m1[1]}" text-anchor="middle" class="sl">${a}</text>
+    <text x="${m2[0]}" y="${m2[1]+18}" text-anchor="middle" class="sl">${r.d}</text>
+    <text x="${m3[0]+14}" y="${m3[1]}" text-anchor="middle" class="sl">${x}</text>
+    <text x="${W/2}" y="${H-8}" text-anchor="middle" class="msg">مثلث ${r.ang} ${r.sd}</text></svg>`;
+}
+function stripHTML(s, rev){
+  const v=s.viz.strip;
+  if(!rev) return `<div class="stripbox">${stripSVG(v.a, v.x)}</div>`;
+  L.stripX=L.stripX||{}; const x=L.stripX[s.id] ?? v.x ?? 6;
+  return `<div class="stripbox lab" id="stripLab">${stripSVG(v.a,x)}${triSVG(v.a,x)}
+    <label class="slider"><span>بُعد ص عن ب: <b class="tnum">${x}</b> سم</span><input type="range" id="stripR" min="1" max="${23-v.a}" value="${x}"></label>
+    <p class="muted" style="margin:0;font-size:.85rem">جرّب أبعاداً أخرى وشاهد متى يتكوّن المثلث.</p></div>`;
+}
+function mountStrip(s){
+  const r=$('#stripR'); if(!r) return;
+  r.oninput=()=>{ L.stripX[s.id]=+r.value; const v=s.viz.strip, x=+r.value, box=$('#stripLab');
+    box.querySelector('svg.strip').outerHTML=stripSVG(v.a,x); box.querySelector('svg.tri').outerHTML=triSVG(v.a,x); box.querySelector('.slider b').textContent=x; };
+}
+
+/* ---------- activity 3: straight cuts in a square ---------- */
+const PIECE_COL=['#F2B705','#2BB3A5','#E4572E','#7B61FF'];
+function cutsSVG(cuts, rev){
+  const S=180, o=14, T=p=>[o+p[0]*S, o+p[1]*S];
+  const pieces=rev?cutSquare(cuts):[];
+  const cen=P=>{ const c=P.reduce((s,p)=>[s[0]+p[0],s[1]+p[1]],[0,0]); return [c[0]/P.length,c[1]/P.length]; };
+  return `<svg class="cuts" viewBox="0 0 ${S+o*2} ${S+o*2}" role="img" aria-label="مربع مقسوم بقطع مستقيمة">
+    ${pieces.map((P,i)=>`<polygon points="${P.map(p=>T(p).join(',')).join(' ')}" fill="${PIECE_COL[i%4]}" fill-opacity=".55"/>`).join('')}
+    <rect x="${o}" y="${o}" width="${S}" height="${S}" class="sqr"/>
+    ${cuts.map(([x1,y1,x2,y2])=>{ const a=T([x1,y1]), b=T([x2,y2]); return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="cut"/>`; }).join('')}
+    ${pieces.map(P=>{ const c=T(cen(P)); return `<text x="${c[0]}" y="${c[1]+5}" text-anchor="middle" class="pl">${POLY_NAME[P.length]||P.length}</text>`; }).join('')}
+  </svg>`;
+}
+function cutsHTML(v, rev){ return `<div class="cutsbox">${v.cuts.map(c=>cutsSVG(c, rev)).join('')}</div>`; }
 
 /* ---------- factor tree (الرسم الشجري) ---------- */
 function treeSVG(t){
@@ -1564,9 +1734,9 @@ function endHTML(){
   return `<p class="prompt">أحسنتم جميعاً! هؤلاء أبطال الحصة:</p>
     <div class="podium">${order.filter(i=>top[i]).map(i=>`<div class="pod p${i+1}"><div class="rk">${i+1}</div><b>${esc(top[i].name)}</b><span class="tnum">${top[i].pts} نقطة</span></div>`).join('') || '<span class="muted">لا توجد نتائج بعد.</span>'}</div>
     <div class="explain"><h3>ماذا تعلّمنا اليوم؟</h3>
-      <p style="margin:0">نحوّل كل الأشكال إلى وحدة واحدة (المكعب) ثم نوازن: الكرة = 2 مكعب، والهرم = 5 مكعبات، والأسطوانة = 8 مكعبات.</p>
-      <p style="margin:0">نختبر العبارات الكبيرة بالتقدير والضرب وتحويل الوحدات، مثل 100,000 × 1.4 م = 140 كم.</p>
-      <p style="margin:0">الميكرون جزء من مليون من المتر: 1 مم = 1,000 ميكرون، و 1 سم = 10,000 ميكرون.</p></div>`;
+      <p style="margin:0">البعد عن الجدار يُقاس عمودياً عليه، فحدّ منطقة الأثاث يوازي كل جدار، وقد يختلف شكلها عن شكل الغرفة.</p>
+      <p style="margin:0">يتكوّن المثلث فقط إذا كان مجموع طولي أي ضلعين أكبر من الضلع الثالث، مثل 6 و 8 و 10 (قائم الزاوية) و 8 و 8 و 8 (متطابق الأضلاع).</p>
+      <p style="margin:0">قطعة تقطع ركن المربع تضيف ضلعاً للجزء الباقي، وقطعتان متقاطعتان تقسمان المربع إلى 4 مضلعات.</p></div>`;
 }
 
 /* ---------------- panel ---------------- */
