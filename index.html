@@ -2177,11 +2177,11 @@ setInterval(()=>{
   const end=S.state.stageAt+sg.min*60000, key=sg.id+'|'+S.state.stageAt, left=Math.max(0,(end-Date.now())/1000), sec=Math.ceil(left);
   const voice = !FX.timerMuted;
   if(key!==OT.key){
-    OT.key=key; OT.total=sg.min*60; OT.h10=left<=10.5; OT.done=false; OT.bk=Math.ceil(left/20); clearTimeout(OT.hideT);
+    OT.key=key; OT.total=sg.min*60; OT.h10=left<=10.5; OT.done=false; OT.bk=Math.ceil(left/30); clearTimeout(OT.hideT);
     if(isT()){ const el=owlCard(); el.hidden=false; el.classList.remove('low','done'); owlSay(el,''); kidLottie(el.querySelector('.ow'),'owl'); }
     if(voice && left>0) FX.play('hoot',2, isT()?.2:.16);
   }
-  const bk=Math.ceil(left/20); if(left>0 && bk<OT.bk){ OT.bk=bk; if(voice) FX.play('hoot',2, isT()?.2:.14); }   /* the owl hoots every 20 seconds */
+  const bk=Math.ceil(left/30); if(left>0 && bk<OT.bk){ OT.bk=bk; if(voice) FX.play('hoot',2, isT()?.2:.14); }   /* the owl hoots every 30 seconds */
   if(isT()){
     const el=owlCard();
     el.querySelector('.rg b').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
@@ -2204,10 +2204,8 @@ function tick(){
   const key=cur()+'|'+at+'|'+rem+'|'+over;
   if(key!==tick.last){ tick.last=key; const sg=STAGES[cur()];
     if(sg.q && !revealed(sg.id) && !FX.timerMuted){
-      if(!over && rem>10) FX.play('clock', rem%2===0);
-      else if(!over && rem>5) FX.play('tick');
-      else if(!over && rem>0) FX.play('beep');
-      else if(!over && rem===0) FX.play('timeUp'); } }
+      /* no per-second ticking: only one sound when the time is up */
+      if(!over && rem===0) FX.play('timeUp'); } }
   el.setAttribute('aria-label', over?'تجاوز الوقت':'الوقت المتبقي');
 }
 </script>
