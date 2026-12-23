@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 </head>
 <body>
-<title>الأشكال الهندسية</title>
+<title>المحيط والمجسمات</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -178,6 +178,46 @@ table.wt td .inp{min-width:84px;padding:.35em;font-size:1.05rem}
 .bfill{height:100%;border-radius:8px;transition:width .25s}
 .bfill.A{background:var(--teal)}.bfill.B{background:var(--saffron)}
 .chart-wrap{overflow-x:auto}
+/* polyomino board */
+.polyo{display:grid;gap:10px;justify-items:center}
+svg.pboard{width:100%;max-width:440px;height:auto;display:block;touch-action:none;user-select:none;background:var(--surface);border-radius:12px}
+svg.pboard .pgrid line{stroke:var(--line);stroke-width:1}
+svg.pboard .piece rect{stroke:#0F2F35;stroke-width:2;cursor:grab}
+svg.pboard.ro .piece rect{cursor:default}
+svg.pboard .piece.sel rect{stroke-width:3.5;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+.ptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.pstats{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;font-weight:600}
+.pstats b{font-family:var(--display);font-size:1.2rem}
+.pstats .ok{color:var(--good)}.pstats .no{color:var(--muted)}
+/* rectangle 36 */
+.r36{display:grid;gap:10px;justify-items:center}
+.r36 .rc{fill:var(--saffron-soft);stroke:var(--brass-dark);stroke-width:.8}
+/* isometric prisms */
+.isofig{margin:0;display:flex;justify-content:center}
+svg.iso{width:auto;max-width:100%;height:auto;max-height:260px}
+svg.iso .f1{fill:#BFE8E1;stroke:#0F2F35;stroke-width:1.5}
+svg.iso .f2{fill:#5CC2B2;stroke:#0F2F35;stroke-width:1.5}
+svg.iso .f3{fill:#E3F6F2;stroke:#0F2F35;stroke-width:1.5}
+svg.iso .gl line{stroke:#0F2F35;stroke-width:.8;opacity:.7}
+.prism{display:grid;gap:12px;justify-items:center}
+.prism-fig{min-height:180px;display:flex;align-items:center;justify-content:center;width:100%}
+.prism-sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;width:100%;max-width:520px}
+/* cube net + options */
+.netwrap{display:grid;gap:14px;justify-items:center}
+.netfig,.cubeopts figure{margin:0;display:grid;justify-items:center;gap:4px}
+.netfig figcaption,.cubeopts figcaption{font-family:var(--display);font-weight:800;font-size:1.1rem}
+svg.netsvg{width:230px;height:auto}
+.cubeopts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;width:100%;max-width:640px}
+svg.cubesvg{width:100%;max-width:92px;height:auto}
+.v3d{width:100%;max-width:420px;height:300px;margin:0 auto;border-radius:16px;background:radial-gradient(circle at 50% 40%,var(--surface),var(--surface-2))}
+.solidwrap{display:grid;gap:6px}
+.opts.multi .opt span{font-size:1.05rem}
+/* spotlight */
+.spot{border:3px solid var(--saffron);border-radius:18px;padding:12px;display:grid;gap:8px;background:var(--saffron-soft);animation:dropIn .5s ease both}
+.spot-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--display);font-size:1.15rem}
+.spot-btn{border:0;background:var(--saffron-soft);color:var(--ink);border-radius:8px;padding:.15em .55em;font-size:.8rem;font-weight:700;margin-inline-start:4px}
+.spot-btn.on{background:var(--saffron)}
+@media (max-width:620px){.cubeopts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* rooms */
 .rooms{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
 .rooms figure{margin:0;background:var(--surface-2);border-radius:16px;padding:8px}
@@ -423,7 +463,7 @@ table.ngrid th.rh{font-size:.85rem;color:var(--muted);white-space:nowrap;padding
 .meter{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
 .meter i{display:block;height:100%;background:var(--good)}
 .rlist{display:grid;gap:4px;max-height:280px;overflow:auto;margin:0;padding:0;list-style:none}
-.rlist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:.3em .5em;border-radius:8px;font-size:.92rem}
+.rlist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:.3em .5em;border-radius:8px;font-size:.92rem}
 .rlist li:nth-child(odd){background:var(--surface-2)}
 .rlist .v{color:var(--muted);direction:ltr;font-variant-numeric:tabular-nums;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
@@ -462,7 +502,7 @@ const FIREBASE_CONFIG = {
   appId: "1:793507341843:web:e33764a50db96c5554c1e6"
 };
 
-const ROOM = 'g5-geometry-shapes';
+const ROOM = 'g5-perimeter-solids';
 const ADMIN = { u: 'ragab', p: '141192' };
 const IDK = 'mw5_identity_v1';
 const FB_SOURCES = ['https://www.gstatic.com/firebasejs/10.12.2/','https://cdn.jsdelivr.net/npm/firebase@10.12.2/'];
@@ -693,107 +733,95 @@ function initPen(){ if(window.mrPen) return;
 /* ---------------- lesson content ---------------- */
 const ACTS = {
   0:{name:'الحصة', sub:'', cls:'a0'},
-  1:{name:'النشاط الأول', sub:'طلاء الجدران', cls:'a5'},
-  2:{name:'النشاط الثاني', sub:'شريط المثلث', cls:'a6'},
-  3:{name:'النشاط الثالث', sub:'مستقيمات تقطع المربع', cls:'a5'}
+  4:{name:'النشاط الرابع', sub:'المحيط والمساحة', cls:'a5'},
+  5:{name:'النشاط الخامس', sub:'تقسيم الأشكال', cls:'a6'},
+  6:{name:'النشاط السادس', sub:'الحجم ومساحة السطح', cls:'a5'}
 };
 const LOSHU = [2,7,6,9,5,1,4,3,8];
 const HERO = [];
+/* cube options from the book: [label, top, left, right] — F yellow square, L blue circle, B navy square, R green circle, T cyan hexagon, D magenta hexagon */
+const CUBE_OPTS=[['أ','R','F','D'],['ب','F','R','L'],['ج','L','B','T'],['د','L','D','F'],['هـ','B','T','L'],['و','T','B','L']];
 const STAGES = [
   {id:'lobby', act:0, min:2, title:'الانضمام والتهيئة', kind:'lobby'},
 
-  /* ===== النشاط الأول: طلاء الجدران ===== */
-  {id:'w1', act:1, min:3, title:'الغرفة المستطيلة', viz:{rooms:{which:[0]}},
-   prompt:'أرضية الغرفة طولها 8 م وعرضها 6 م. سنحرّك الأثاث <b>2 م</b> بعيداً عن كل الجدران. ما بُعدا المنطقة التي يوضع فيها الأثاث؟ وما مساحتها؟',
-   q:{type:'num', fields:[{l:'الطول (م)',a:4},{l:'العرض (م)',a:2},{l:'المساحة (م²)',a:8}]},
-   explain:'نطرح 2 م من كل جهة: الطول 8 − 2 − 2 = 4 م، والعرض 6 − 2 − 2 = 2 م، والمساحة 4 × 2 = 8 م².'},
+  /* ===== النشاط الرابع: المحيط والمساحة ===== */
+  {id:'p1', act:4, min:3, title:'ركّب القطعتين',
+   prompt:'اسحب القطعتين وألصقهما ضلعاً بضلع، ودوّرهما أو اقلبهما كما تريد. كوّن شكلاً <b>محيطه 12 وحدة</b>.',
+   q:{type:'polyo', target:12},
+   explain:'مساحة أي شكل من القطعتين 6 وحدات مربعة دائماً، أما المحيط فيتغير حسب طريقة الضم. مثال الكتاب محيطه 12 وحدة.'},
 
-  {id:'w2', act:1, min:1, title:'الممر حول الجدران', viz:{rooms:{which:[0]}},
-   prompt:'ما مساحة الجزء الفارغ بجانب الجدران في الغرفة المستطيلة، الذي سيقف فيه العامل ليطلي؟',
-   q:{type:'num', fields:[{l:'المساحة (م²)',a:40}]},
-   explain:'مساحة الأرضية 8 × 6 = 48 م²، ومنطقة الأثاث 8 م²، إذن الممر 48 − 8 = 40 م².'},
+  {id:'p2', act:4, min:2, title:'أصغر محيط',
+   prompt:'كوّن الشكل الذي له <b>أصغر محيط</b> ممكن.',
+   q:{type:'polyo', target:10},
+   explain:'أصغر محيط 10 وحدات عندما تكوّن القطعتان مستطيلاً 2 × 3: كلما تلاصقت المربعات أكثر قلّ المحيط.'},
 
-  {id:'w3', act:1, min:2, title:'الجدار المائل', viz:{rooms:{which:[1]}},
-   prompt:'كيف نرسم بدقة حدّ منطقة الأثاث أمام <b>الجدار المائل</b>؟ (كل 1 سم في الرسم = 1 م)',
-   q:{type:'choice', opts:['نرسم خطاً موازياً للجدار المائل يبعد عنه 2 سم بشكل عمودي','ننزل 2 سم رأسياً من كل نقطة على الجدار','نرسم خطاً أفقياً على بعد 2 سم من الجدار','لا نترك مسافة عند الجدار المائل'], a:0},
-   explain:'البعد عن الجدار يُقاس دائماً عمودياً عليه، لذلك يكون حدّ المنطقة موازياً للجدار المائل على بعد 2 سم في الرسم.'},
+  {id:'p3', act:4, min:2, title:'أكبر محيط',
+   prompt:'كوّن الشكل الذي له <b>أكبر محيط</b> ممكن.',
+   q:{type:'polyo', target:14},
+   explain:'أكبر محيط 14 وحدة عندما تتلامس القطعتان بضلع واحد فقط، فتبقى أضلاع كثيرة مكشوفة.'},
 
-  {id:'w4', act:1, min:2, title:'غرفة صغيرة', viz:{rooms:{which:[1,2,3]}},
-   prompt:'غرفة مربعة طول جدارها <b>4 م</b>. إذا حرّكنا الأثاث 2 م بعيداً عن كل الجدران، فما مساحة المنطقة التي يوضع فيها الأثاث؟',
-   q:{type:'choice', opts:['16 م²','4 م²','لا يبقى مكان للأثاث (0 م²)','8 م²'], a:2},
-   explain:'4 − 2 − 2 = 0 م، فلا يبقى أي مكان للأثاث. لذلك لا تكون منطقة الأثاث دائماً بشكل الغرفة نفسه: كلما قصر الجدار أو ضاق الركن صغرت المنطقة أو اختفى جزء منها، كما ترى في الغرف الملوّنة.'},
+  {id:'p4', act:4, min:2, title:'محيط 15؟',
+   prompt:'هل يمكن تكوين شكل <b>محيطه 15 وحدة</b> من ضم القطعتين؟',
+   q:{type:'choice', opts:['نعم، بضم القطعتين من الركن','لا، لأن المحيط على ورقة المربعات يكون عدداً زوجياً دائماً','نعم، إذا قلبنا إحدى القطعتين','لا، لأن أكبر محيط 12'], a:1},
+   explain:'جربنا: المحيط 10 أو 12 أو 14 فقط. كل ضلع أفقي يقابله ضلع أفقي، وكل ضلع رأسي يقابله رأسي، فيكون المحيط زوجياً دائماً.'},
 
-  /* ===== النشاط الثاني: شريط المثلث ===== */
-  {id:'t1', act:2, min:3, title:'هل يتكوّن مثلث؟', viz:{strip:{a:8, x:2}},
-   prompt:'شريط طوله 24 سم، والنقطة س على بعد <b>8 سم</b> من أ. نطوي الشريط عند س وعند ص ليلتقي أ و ب. إذا كانت ص على بعد <b>2 سم</b> من ب، لماذا لا يتكوّن مثلث؟',
-   q:{type:'choice', opts:['لأن 8 + 2 أصغر من 14','لأن 8 + 14 أكبر من 2','لأن 2 عدد زوجي','لأن الشريط قصير'], a:0},
-   explain:'الأضلاع 8 و 14 و 2. مجموع الضلعين القصيرين 8 + 2 = 10 أصغر من 14، فلا يصل الطرفان إلى بعضهما.'},
+  {id:'p5', act:4, min:2, title:'مستطيل مساحته 36', viz:{rect36:true},
+   prompt:'مستطيل مساحته <b>36</b> وحدة مربعة مرسوم على ورقة مربعات. ما أكبر محيط له؟ وما أصغر محيط؟',
+   q:{type:'num', fields:[{l:'أكبر محيط',a:74},{l:'أصغر محيط',a:24}]},
+   explain:'المستطيل 1 × 36 محيطه 2 × (1 + 36) = 74 وحدة، والمربع 6 × 6 محيطه 24 وحدة. كلما اقترب المستطيل من المربع صغر محيطه.'},
 
-  {id:'t2', act:2, min:2, title:'أطوال الأضلاع', viz:{strip:{a:8, x:6}},
-   prompt:'س على بعد 8 سم من أ، وص على بعد <b>6 سم</b> من ب. ما أطوال أضلاع المثلث؟',
-   q:{type:'num', fields:[{l:'أ س',a:8},{l:'س ص',a:10},{l:'ص ب',a:6}]},
-   explain:'أ س = 8، وص ب = 6، والباقي س ص = 24 − 8 − 6 = 10 سم.'},
+  /* ===== النشاط الخامس: تقسيم الأشكال ===== */
+  {id:'n1', act:5, min:3, title:'أيّ المكعبات من الشبكة؟', viz:{net:{opts:CUBE_OPTS}},
+   prompt:'اختر <b>كل</b> المكعبات التي يمكن أن تتكوّن من الشبكة (قد تكون الإجابة أكثر من مكعب).',
+   q:{type:'multi', opts:CUBE_OPTS.map(o=>'المكعب '+o[0]), a:[0,3,5]},
+   explain:'المربعان (الأصفر والكحلي) متقابلان، والدائرتان متقابلتان، والسداسيان متقابلان، فلا يظهر شكلان متقابلان معاً، لذلك ب خطأ. أما ج و هـ فالأوجه فيهما متجاورة لكن ترتيبها معكوس كصورة في المرآة. الصحيح: أ و د و و.'},
 
-  {id:'t3', act:2, min:1, title:'نوع المثلث', viz:{strip:{a:8, x:6}},
-   prompt:'ما نوع المثلث الذي أطوال أضلاعه 6 و 8 و 10 سم حسب زواياه؟',
-   q:{type:'choice', opts:['حاد الزوايا','قائم الزاوية','منفرج الزاوية'], a:1},
-   explain:'المثلث 6 ، 8 ، 10 قائم الزاوية (ضعف المثلث الشهير 3 ، 4 ، 5). جرّب بالشريط ثم تحقق بزاوية الورقة.'},
+  {id:'e1', act:5, min:2, title:'المنشور الثلاثي', viz:{solid:'tri'},
+   prompt:'أدِر المنشور الثلاثي بإصبعك أو بالفأرة، ثم عُدّ أوجهه ورؤوسه وأحرفه.',
+   q:{type:'num', fields:[{l:'الأوجه',a:5},{l:'الرؤوس',a:6},{l:'الأحرف',a:9}]},
+   explain:'وجهان مثلثان و 3 أوجه مستطيلة = 5 أوجه، و 3 رؤوس في كل قاعدة = 6 رؤوس، و 3 + 3 + 3 = 9 أحرف.'},
 
-  {id:'t4', act:2, min:1, title:'متطابق الأضلاع', viz:{strip:{a:8, rx:8}},
-   prompt:'س على بعد 8 سم من أ. على أي بُعد من ب نضع ص ليكون المثلث <b>متطابق الأضلاع</b>؟',
-   q:{type:'num', fields:[{l:'بُعد ص عن ب (سم)',a:8}]},
-   explain:'نحتاج ثلاثة أضلاع متساوية: 24 ÷ 3 = 8 سم لكل ضلع، إذن ص على بعد 8 سم من ب.'},
+  {id:'e2', act:5, min:2, title:'المنشور الخماسي', viz:{solid:'pent'},
+   prompt:'عُدّ أوجه المنشور الخماسي ورؤوسه وأحرفه.',
+   q:{type:'num', fields:[{l:'الأوجه',a:7},{l:'الرؤوس',a:10},{l:'الأحرف',a:15}]},
+   explain:'قاعدتان خماسيتان و 5 أوجه جانبية = 7، و 5 + 5 = 10 رؤوس، و 5 + 5 + 5 = 15 حرفاً.'},
 
-  {id:'t5', act:2, min:2, title:'المهمة 1: متى يتكوّن المثلث؟', viz:{strip:{a:8, rx:5}},
-   prompt:'س على بعد 8 سم من أ. ما <b>أصغر</b> و<b>أكبر</b> بُعد لـ ص عن ب (بالسنتيمترات الكاملة) يتكوّن عنده مثلث؟',
-   q:{type:'num', fields:[{l:'أصغر بُعد (سم)',a:5},{l:'أكبر بُعد (سم)',a:11}]},
-   explain:'عند 4 سم تكون الأضلاع 8 و 12 و 4، و 8 + 4 = 12 فينطبق الشريط على مستقيم. وعند 12 سم تكون الأضلاع 8 و 4 و 12، و 8 + 4 = 12 أيضاً. إذن يتكوّن المثلث من 5 إلى 11 سم.'},
+  {id:'e3', act:5, min:2, title:'الهرم الرباعي', viz:{solid:'sqpyr'},
+   prompt:'عُدّ أوجه الهرم الذي قاعدته مربعة ورؤوسه وأحرفه.',
+   q:{type:'num', fields:[{l:'الأوجه',a:5},{l:'الرؤوس',a:5},{l:'الأحرف',a:8}]},
+   explain:'قاعدة مربعة و 4 أوجه مثلثة = 5، و 4 رؤوس للقاعدة + القمة = 5، و 4 أحرف للقاعدة + 4 جانبية = 8.'},
 
-  {id:'t6', act:2, min:2, title:'المهمة 2: س على بعد 6 سم', viz:{strip:{a:6, rx:7}},
-   prompt:'الآن س على بعد <b>6 سم</b> من أ. ما أصغر وأكبر بُعد لـ ص عن ب (بالسنتيمترات الكاملة) يتكوّن عنده مثلث؟',
-   q:{type:'num', fields:[{l:'أصغر بُعد (سم)',a:7},{l:'أكبر بُعد (سم)',a:11}]},
-   explain:'يبقى من الشريط 18 سم بعد أ س. عند 6 سم تكون الأضلاع 6 و 12 و 6، وعند 12 سم تكون 6 و 6 و 12، وفي الحالتين 6 + 6 = 12 لا يكفي. إذن يتكوّن المثلث من 7 إلى 11 سم.'},
+  {id:'e4', act:5, min:1, title:'صيغة أويلر',
+   prompt:'جرّب على المجسمات الثلاثة: 5 + 6 − 9، و 7 + 10 − 15، و 5 + 5 − 8. ما الصيغة التي تربط الأوجه (و) والرؤوس (ر) والأحرف (ح)؟',
+   q:{type:'choice', opts:['و + ر + ح = 20','و + ر − ح = 2','و × ر = ح','ح − و = ر'], a:1},
+   explain:'في كل مجسم: الأوجه + الرؤوس − الأحرف = 2. اكتشف هذه العلاقة العالم السويسري ليونارد أويلر، ولذلك تسمى صيغة أويلر.'},
 
-  {id:'t7', act:2, min:1, title:'المهمة 3: الشرط', 
-   prompt:'ما الشرط الضروري لتكوين مثلث من ثلاث قطع مستقيمة؟',
-   q:{type:'choice', opts:['أن تكون الأطوال الثلاثة زوجية','أن يكون مجموع طولي أي ضلعين أكبر من طول الضلع الثالث','أن يكون مجموع الأطوال 24','أن تكون الأطوال متساوية'], a:1},
-   explain:'إذا كان مجموع ضلعين يساوي الثالث أو أقل منه فلا يلتقي الطرفان. هذا الشرط اسمه متباينة المثلث.'},
+  /* ===== النشاط السادس: الحجم ومساحة السطح ===== */
+  {id:'v1', act:6, min:2, title:'منشور من المكعبات', viz:{iso:[4,3,2]},
+   prompt:'منشور رباعي مكوّن من مكعبات صغيرة (طوله 4 وعرضه 3 وارتفاعه 2). يغطي كل مربع لاصق وجهاً واحداً من مكعب.',
+   q:{type:'num', fields:[{l:'عدد المربعات اللاصقة لتغطية كل الأسطح',a:52},{l:'عدد المكعبات (الحجم)',a:24}]},
+   explain:'الأوجه: 2 × (4 × 3) + 2 × (4 × 2) + 2 × (3 × 2) = 24 + 16 + 12 = 52 مربعاً. الحجم 4 × 3 × 2 = 24 مكعباً.'},
 
-  /* ===== النشاط الثالث: مستقيمات تقطع المربع ===== */
-  {id:'c1', act:3, min:1, title:'قطعة واحدة: ضلعان متجاوران', viz:{cuts:[[[0,.45,.45,0]]]},
-   prompt:'قطعة مستقيمة واحدة تصل بين ضلعين <b>متجاورين</b> في المربع. إلى أي الأشكال تقسمه؟',
-   q:{type:'choice', opts:['مثلثان','مثلث وشكل خماسي','رباعيان','مثلث ورباعي'], a:1},
-   explain:'تقطع القطعة ركناً من المربع فيتكوّن مثلث، ويبقى شكل له 5 أضلاع.'},
+  {id:'v2', act:6, min:2, title:'مكعب 5 × 5 × 5', viz:{iso:[5,5,5]},
+   prompt:'مكعب أبعاده 5 مكعبات × 5 مكعبات × 5 مكعبات.',
+   q:{type:'num', fields:[{l:'عدد المربعات اللاصقة',a:150},{l:'عدد المكعبات',a:125}]},
+   explain:'للمكعب 6 أوجه، كل وجه 5 × 5 = 25 مربعاً، إذن 6 × 25 = 150 مربعاً. والحجم 5 × 5 × 5 = 125 مكعباً.'},
 
-  {id:'c2', act:3, min:1, title:'قطعة واحدة: ضلعان متقابلان', viz:{cuts:[[[.3,0,.65,1]]]},
-   prompt:'قطعة مستقيمة واحدة تصل بين ضلعين <b>متقابلين</b>. إلى أي الأشكال تقسم المربع؟',
-   q:{type:'choice', opts:['مثلث وخماسي','رباعيان','مثلثان','مثلث ورباعي'], a:1},
-   explain:'كل جزء له 4 أضلاع: ضلع من القطعة وثلاثة من المربع.'},
+  {id:'v3', act:6, min:3, title:'80 مربعاً لاصقاً',
+   prompt:'حرّك المؤشرات لتبني منشوراً رباعياً يمكن تغطيته باستعمال <b>80 مربعاً لاصقاً</b> بالضبط، ثم أرسل منشورك.',
+   q:{type:'prism', target:80},
+   explain:'يوجد منشوران: 2 × 2 × 9 وحجمه 36 مكعباً، و 3 × 4 × 4 وحجمه 48 مكعباً. لاحظ أن مساحة السطح نفسها قد تعطي أحجاماً مختلفة.'},
 
-  {id:'c3', act:3, min:2, title:'قطعتان متوازيتان', viz:{cuts:[[[0,.4,.4,0],[0,.8,.8,0]]]},
-   prompt:'قطعتان لا تتقاطعان، كلتاهما تصل بين الضلعين نفسيهما المتجاورين (كما في الرسم). ما المضلعات الثلاثة الناتجة؟',
-   q:{type:'choice', opts:['مثلث ورباعي وخماسي','ثلاثة مثلثات','مثلثان وخماسي','ثلاثة رباعيات'], a:0},
-   explain:'القطعة الأولى تقطع مثلثاً، والجزء بين القطعتين رباعي، والباقي خماسي. هذا هو الوضع الأول في الكتاب.'},
+  {id:'v4', act:6, min:2, title:'الحجم = مساحة السطح',
+   prompt:'يتكوّن مكعب من عدد من المكعبات يساوي عدد المربعات اللاصقة اللازمة لتغطيته. ما طول حرف هذا المكعب؟',
+   hint:'جرّب: المكعب 1 × 1 × 1 حجمه 1 وسطحه 6. ماذا عن 2 و 3 و 4 …؟',
+   q:{type:'num', fields:[{l:'طول الحرف',a:6}]},
+   explain:'المكعب 6 × 6 × 6: الحجم 216 مكعباً، والسطح 6 × 36 = 216 مربعاً.'},
 
-  {id:'c4', act:3, min:2, title:'ركنان متقابلان', viz:{cuts:[[[0,.35,.35,0],[.65,1,1,.65]]]},
-   prompt:'قطعتان تقطعان <b>ركنين متقابلين</b> من المربع. ما المضلعات الناتجة؟',
-   q:{type:'choice', opts:['مثلثان وخماسي','مثلثان وسداسي','ثلاثة رباعيات','مثلث ورباعيان'], a:1},
-   explain:'كل قطعة تزيد عدد رؤوس الجزء الأوسط رأساً واحداً: 4 + 1 + 1 = 6، فيكون الأوسط سداسياً ومعه مثلثان.'},
-
-  {id:'c5', act:3, min:2, title:'أكبر عدد أضلاع', 
-   prompt:'بقطعتين مستقيمتين <b>لا تتقاطعان</b> داخل المربع، ما أكبر عدد أضلاع لمضلع يمكن أن ينتج؟',
-   q:{type:'num', fields:[{l:'عدد الأضلاع',a:6}]},
-   explain:'كل قطعة تقطع ركناً تضيف ضلعاً واحداً للجزء الأوسط، فأكبر عدد 4 + 2 = 6 أضلاع (سداسي).'},
-
-  {id:'c6', act:3, min:1, title:'قطعتان متقاطعتان', viz:{cuts:[[[.5,0,.5,1],[0,.5,1,.5]]]},
-   prompt:'عندما تتقاطع القطعتان داخل المربع يصبح عدد الأجزاء:',
-   q:{type:'num', fields:[{l:'عدد الأجزاء',a:4}]},
-   explain:'تتقاطع القطعتان في نقطة داخل المربع فتقسمانه إلى 4 مضلعات، مثل علامة + التي تعطي أربعة رباعيات.'},
-
-  {id:'c7', act:3, min:2, title:'القطران', viz:{cuts:[[[0,0,1,1],[1,0,0,1]]]},
-   prompt:'إذا كانت القطعتان المتقاطعتان هما <b>قطرا المربع</b>، فما المضلعات الأربعة الناتجة؟',
-   q:{type:'choice', opts:['أربعة رباعيات','أربعة مثلثات','مثلثان ورباعيان','أربعة خماسيات'], a:1},
-   explain:'كل قطر يصل بين ركنين، فيتكوّن 4 مثلثات متطابقة.'},
+  {id:'v5', act:6, min:1, title:'أيهما أسرع؟',
+   prompt:'عندما يكبر المكعب يزداد حجمه وتزداد مساحة سطحه. أيهما يزداد بسرعة أكبر؟',
+   q:{type:'choice', opts:['مساحة السطح','الحجم','يزدادان بالسرعة نفسها'], a:1},
+   explain:'المكعب 2: حجم 8 وسطح 24. المكعب 6: 216 و 216. المكعب 10: حجم 1,000 وسطح 600 فقط. الحجم يتضاعف أسرع لأنه حاصل ضرب ثلاثة أبعاد، والسطح بُعدان فقط.'},
 
   {id:'end', act:0, min:2, title:'الختام والتكريم', kind:'end'}
 ];
@@ -1062,10 +1090,10 @@ function renderLogin(){
   $('#app').innerHTML = `
   <section class="login" id="login">
     <div class="login-hero">
-      <div class="eyebrow">موهبة للصف الخامس: الأشكال الهندسية</div>
-      <h1>الأشكال الهندسية</h1>
-      <p class="muted">ثلاثة أنشطة في 35 دقيقة: نحدد مكان الأثاث في الغرف، ونطوي شريطاً لنكوّن مثلثات، ونقطع المربع بمستقيمات. كل إجابة صحيحة تمنحك 10 نقاط، وأسرع الإجابات الصحيحة تحصل على نقاط إضافية.</p>
-      <div class="hero-geo"><div class="cutsbox">${cutsSVG([[0,.4,.4,0],[0,.8,.8,0]], true)}</div><p class="hero-cap">قطعتان مستقيمتان، ثلاثة مضلعات</p></div>
+      <div class="eyebrow">موهبة للصف الخامس: الأنشطة 4 و 5 و 6</div>
+      <h1>المحيط والمجسمات</h1>
+      <p class="muted">35 دقيقة بيديك: تركّب القطع وتقيس المحيط، وتطوي شبكة المكعب، وتدير المجسمات وتعدّها، وتبني منشوراً من المكعبات. كل إجابة صحيحة تمنحك 10 نقاط، وأسرع الإجابات الصحيحة تحصل على نقاط إضافية.</p>
+      <div class="hero-geo"><figure class="isofig">${isoBox(4,3,2)}</figure><p class="hero-cap">4 × 3 × 2 = 24 مكعباً</p></div>
       <p class="credit">إعداد المعلم: محمد رجب</p>
       <p class="credit" id="netLogin"></p>
     </div>
@@ -1138,7 +1166,7 @@ function buildShell(){
   $('#app').innerHTML = `
   <header class="top">
     <div class="brand"><div class="logo">${'<i></i>'.repeat(9)}</div>
-      <div><h1>الأشكال الهندسية</h1><small>موهبة للصف الخامس، أ. محمد رجب</small></div></div>
+      <div><h1>المحيط والمجسمات</h1><small>موهبة للصف الخامس، أ. محمد رجب</small></div></div>
     <div class="who" id="who"></div>
   </header>
   <div id="demo"></div>
@@ -1176,11 +1204,12 @@ function goStage(i){ FX.play('click'); i=Math.max(0,Math.min(STAGES.length-1,i))
 /* ---------------- stage ---------------- */
 function updateStage(){
   const c=cur(), s=STAGES[c], mine=s.q?myAns(s.id):null;
-  const key=[S.state.session,c,revealed(s.id),!!mine,me.role, s.kind ? S.students.map(x=>x.name).join(',')+'|'+(s.kind==='end'?JSON.stringify(scores().slice(0,3)):'') : ''].join('§');
+  const key=[S.state.session,c,revealed(s.id),!!mine,me.role,JSON.stringify(S.state.spot||''), s.kind ? S.students.map(x=>x.name).join(',')+'|'+(s.kind==='end'?JSON.stringify(scores().slice(0,3)):'') : ''].join('§');
   if(key!==stageKey){ stageKey=key; drawStage(s, mine); }
   if(isT() && s.q && s.q.type==='choice' && (revealed(s.id) || L.peek===s.id)) updateDist(s);
 }
 function drawStage(s, mine){
+  killViews();
   const A=ACTS[s.act], rev=revealed(s.id);
   let body='';
   if(s.kind==='lobby') body=lobbyHTML();
@@ -1196,6 +1225,11 @@ function drawStage(s, mine){
     if(s.viz && s.viz.rooms) body += roomsHTML(s.viz.rooms, rev);
     if(s.viz && s.viz.strip) body += stripHTML(s, rev);
     if(s.viz && s.viz.cuts) body += cutsHTML(s.viz, rev);
+    if(s.viz && s.viz.rect36) body += rectHTML(s);
+    if(s.viz && s.viz.net) body += netHTML(s.viz.net, rev);
+    if(s.viz && s.viz.iso) body += `<figure class="isofig">${isoBox(...s.viz.iso)}</figure>`;
+    if(s.viz && s.viz.solid) body += `<div class="solidwrap"><div class="v3d" id="solid3d"></div><p class="muted" style="margin:0;font-size:.85rem;text-align:center">${rev?'النقاط الصفراء هي الرؤوس، والخطوط الداكنة هي الأحرف.':'اسحب المجسم لتديره وتعدّ من كل الجهات.'}</p></div>`;
+    if(s.q && S.state.spot && S.state.spot.qid===s.id) body += spotHTML(s);
     if(s.viz && s.viz.facts) body += factsHTML(s.viz);
     if(s.viz && s.viz.units) body += unitsHTML();
     if(s.viz && s.viz.grid) body += `<div class="ngwrap" id="ngviz"></div>`;
@@ -1216,6 +1250,10 @@ function drawStage(s, mine){
   if(s.viz && s.viz.grid) mountNumGrid($('#ngviz'), s, rev);
   if(s.viz && s.viz.bal) mountBalances();
   if(s.viz && s.viz.strip) mountStrip(s);
+  if(s.viz && s.viz.rect36) mountRect();
+  if(s.viz && s.viz.net && rev) mountNet3D();
+  if(s.viz && s.viz.solid) mountSolid($('#solid3d'), s.viz.solid, rev);
+  if(s.q && S.state.spot && S.state.spot.qid===s.id) mountSpot(s);
   if(s.viz && s.viz.lab){ L.lab=L.lab||{slots:[3,5,2,4,6,1]}; mountDigits($('#labviz'), L.lab, {chips:true, info:true}); }
   if(s.q) mountAnswer(s, mine, rev);
   tick();
@@ -1353,6 +1391,200 @@ function factsHTML(v){
 function unitsHTML(){
   const steps=[['1','متر'],['100','سنتيمتر'],['1,000','مليمتر'],['1,000,000','ميكرون']];
   return `<div class="units" aria-label="سلم التحويل بين وحدات الطول">${steps.map(([n,u],i)=>`<div class="unit u${i}"><b class="math">${n}</b><span>${u}</span></div>`).join('<span class="unit-eq">=</span>')}</div>`;
+}
+
+/* =====================================================================
+   Manipulatives: polyomino puzzle, isometric prisms, 3D cube net, 3D solids
+   ===================================================================== */
+/* ---------- two L-shaped pieces on a grid (المحيط والمساحة) ---------- */
+const POLY_BASE=[[0,0],[0,1],[1,1]], PB_W=9, PB_H=6;
+const normCells=cs=>{ const mx=Math.min(...cs.map(c=>c[0])), my=Math.min(...cs.map(c=>c[1])); return cs.map(c=>[c[0]-mx,c[1]-my]); };
+const rotCells=cs=>normCells(cs.map(([x,y])=>[y,-x]));
+const flipCells=cs=>normCells(cs.map(([x,y])=>[-x,y]));
+function polyStats(pieces){
+  const abs=pieces.map(p=>p.cells.map(([x,y])=>[x+p.x,y+p.y]));
+  const key=c=>c[0]+','+c[1], seen={}; let overlap=false;
+  abs.flat().forEach(c=>{ if(seen[key(c)]) overlap=true; seen[key(c)]=1; });
+  const cells=Object.keys(seen).map(k=>k.split(',').map(Number));
+  let per=0; cells.forEach(([x,y])=>[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{ if(!seen[(x+dx)+','+(y+dy)]) per++; }));
+  const A=new Set(abs[0].map(key)); const joined=!overlap && abs[1].some(([x,y])=>[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>A.has((x+dx)+','+(y+dy))));
+  return {cells, area:cells.length, per, overlap, joined};
+}
+function polyDefault(){ return {sel:0, p:[{cells:POLY_BASE.slice(), x:1, y:1},{cells:rotCells(rotCells(POLY_BASE)), x:5, y:2}]}; }
+function polyMini(cells, size=14){
+  if(!cells||!cells.length) return '';
+  const n=normCells(cells), w=Math.max(...n.map(c=>c[0]))+1, h=Math.max(...n.map(c=>c[1]))+1;
+  return `<svg class="pmini" viewBox="-1 -1 ${w*size+2} ${h*size+2}" width="${w*size+2}" height="${h*size+2}">${n.map(([x,y])=>`<rect x="${x*size}" y="${y*size}" width="${size}" height="${size}" fill="#F2B705" stroke="#0F2F35" stroke-width="1"/>`).join('')}</svg>`;
+}
+function mountPolyo(box, st, ro){
+  const C=44, PC=['#F2B705','#2BB3A5'];
+  const statsHTML=()=>{ const S=polyStats(st.p); return `<span>المساحة: <b class="tnum">${S.area}</b> وحدة مربعة</span><span>المحيط: <b class="tnum">${S.overlap?'—':S.per}</b> وحدة</span>
+        <span class="${S.joined?'ok':'no'}">${S.overlap?'القطعتان متداخلتان':S.joined?'القطعتان ملتصقتان ✓':'ألصق القطعتين ضلعاً بضلع'}</span>`; };
+  const piecesHTML=()=>{ const cnt={}; st.p.forEach(p=>p.cells.forEach(([x,y])=>{ const k=(x+p.x)+','+(y+p.y); cnt[k]=(cnt[k]||0)+1; }));
+    return st.p.map((p,i)=>`<g class="piece ${st.sel===i?'sel':''}" data-i="${i}">${p.cells.map(([x,y])=>{ const bad=cnt[(x+p.x)+','+(y+p.y)]>1; return `<rect x="${(x+p.x)*C+2}" y="${(y+p.y)*C+2}" width="${C-4}" height="${C-4}" rx="6" fill="${bad?'#E0242F':PC[i]}" data-i="${i}"/>`; }).join('')}</g>`).join(''); };
+  let grid=''; for(let x=0;x<=PB_W;x++) grid+=`<line x1="${x*C}" y1="0" x2="${x*C}" y2="${PB_H*C}"/>`; for(let y=0;y<=PB_H;y++) grid+=`<line x1="0" y1="${y*C}" x2="${PB_W*C}" y2="${y*C}"/>`;
+  box.innerHTML=`<div class="polyo">
+      <svg class="pboard ${ro?'ro':''}" viewBox="-2 -2 ${PB_W*C+4} ${PB_H*C+4}" role="img" aria-label="لوحة المربعات"><g class="pgrid">${grid}</g><g class="pcs">${piecesHTML()}</g></svg>
+      ${ro?'':`<div class="ptools"><span class="muted">القطعة المختارة:</span>
+        <button type="button" class="btn ghost" data-t="rot">↻ تدوير</button>
+        <button type="button" class="btn ghost" data-t="flip">⇋ قلب</button>
+        <button type="button" class="btn ghost" data-t="reset">إعادة</button></div>`}
+      <div class="pstats">${statsHTML()}</div></div>`;
+  const svg=box.querySelector('svg.pboard'), pcs=svg.querySelector('.pcs'), stats=box.querySelector('.pstats');
+  const refresh=()=>{ pcs.innerHTML=piecesHTML(); stats.innerHTML=statsHTML(); };
+  if(ro) return;
+  const cellAt=e=>{ const r=svg.getBoundingClientRect(), k=(PB_W*C+4)/r.width; return [Math.floor(((e.clientX-r.left)*k-2)/C), Math.floor(((e.clientY-r.top)*k-2)/C)]; };
+  let drag=null;
+  svg.addEventListener('pointerdown',e=>{ const r=e.target.closest('rect[data-i]'); if(!r) return; e.preventDefault();
+    const i=+r.dataset.i; st.sel=i; const p=st.p[i], at=cellAt(e); drag={i, ox:at[0]-p.x, oy:at[1]-p.y}; try{ svg.setPointerCapture(e.pointerId); }catch(x){} refresh(); });
+  svg.addEventListener('pointermove',e=>{ if(!drag) return; const p=st.p[drag.i], at=cellAt(e);
+    const w=Math.max(...p.cells.map(c=>c[0])), h=Math.max(...p.cells.map(c=>c[1]));
+    const nx=Math.max(0,Math.min(PB_W-1-w, at[0]-drag.ox)), ny=Math.max(0,Math.min(PB_H-1-h, at[1]-drag.oy));
+    if(nx!==p.x||ny!==p.y){ p.x=nx; p.y=ny; FX.play('click'); refresh(); } });
+  const end=()=>{ drag=null; };
+  svg.addEventListener('pointerup',end); svg.addEventListener('pointercancel',end);
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ const p=st.p[st.sel];
+    if(b.dataset.t==='rot') p.cells=rotCells(p.cells); else if(b.dataset.t==='flip') p.cells=flipCells(p.cells); else { const d=polyDefault(); st.p=d.p; st.sel=0; }
+    st.p.forEach(q=>{ const w=Math.max(...q.cells.map(c=>c[0])), h=Math.max(...q.cells.map(c=>c[1])); q.x=Math.min(q.x,PB_W-1-w); q.y=Math.min(q.y,PB_H-1-h); });
+    FX.play('pop'); refresh(); });
+}
+
+/* ---------- isometric box made of unit cubes ---------- */
+function isoBox(L,W,H, opts={}){
+  const u=opts.u||Math.max(9, Math.min(26, 170/Math.max(L+W*0.6, H+W*0.5))), dx=u*0.62, dy=u*0.36;
+  const P=(x,y,z)=>[x*u + y*dx, -z*u - y*dy];   /* x right, y depth, z up */
+  const pts=[]; const add=p=>{ pts.push(p); return p; };
+  const corners=[[0,0,0],[L,0,0],[L,W,0],[0,W,0],[0,0,H],[L,0,H],[L,W,H],[0,W,H]].map(c=>P(...c));
+  const xs=corners.map(c=>c[0]), ys=corners.map(c=>c[1]), minX=Math.min(...xs)-4, minY=Math.min(...ys)-4, w=Math.max(...xs)-minX+4, h=Math.max(...ys)-minY+4;
+  const poly=(arr,cls)=>`<polygon class="${cls}" points="${arr.map(a=>P(...a).join(',')).join(' ')}"/>`;
+  let lines='';
+  const ln=(a,b)=>{ const p=P(...a), q=P(...b); lines+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; };
+  for(let i=1;i<L;i++){ ln([i,0,0],[i,0,H]); ln([i,0,H],[i,W,H]); }
+  for(let k=1;k<H;k++){ ln([0,0,k],[L,0,k]); ln([L,0,k],[L,W,k]); }
+  for(let j=1;j<W;j++){ ln([0,j,H],[L,j,H]); ln([L,j,0],[L,j,H]); }
+  return `<svg class="iso" viewBox="${minX} ${minY} ${w} ${h}" role="img" aria-label="منشور رباعي أبعاده ${L} × ${W} × ${H}">
+    ${poly([[0,0,0],[L,0,0],[L,0,H],[0,0,H]],'f1')}${poly([[L,0,0],[L,W,0],[L,W,H],[L,0,H]],'f2')}${poly([[0,0,H],[L,0,H],[L,W,H],[0,W,H]],'f3')}
+    <g class="gl">${lines}</g></svg>`;
+}
+function rectHTML(s){
+  const D=[[1,36],[2,18],[3,12],[4,9],[6,6]]; L.r36=L.r36??2; const [a,b]=D[L.r36];
+  const k=Math.min(30, 380/b);
+  return `<div class="r36"><svg viewBox="-2 -2 ${b*k+4} ${a*k+4}" style="width:${b*k+4}px;max-width:100%">${[...Array(a*b)].map((_,i)=>`<rect x="${(i%b)*k}" y="${Math.floor(i/b)*k}" width="${k}" height="${k}" class="rc"/>`).join('')}</svg>
+    <label class="slider"><span>المستطيل: <b class="tnum" dir="ltr">${b} × ${a}</b></span><input type="range" id="r36" min="0" max="4" value="${L.r36}"></label>
+    <p class="muted" style="margin:0;font-size:.85rem">حرّك المؤشر لترى كل المستطيلات التي مساحتها 36 وحدة مربعة، ثم احسب محيط كل منها.</p></div>`;
+}
+function mountRect(){ const r=$('#r36'); if(r) r.oninput=()=>{ L.r36=+r.value; const box=r.closest('.r36'); box.outerHTML=rectHTML(); mountRect(); }; }
+function mountPrism(box, st, ro, target){
+  const stats=()=>{ const [l,w,h]=st.d, S=2*(l*w+l*h+w*h), V=l*w*h;
+    return `<span>عدد المربعات اللاصقة: <b class="tnum">${S}</b></span><span>الحجم: <b class="tnum">${V}</b> مكعباً</span>${target?`<span class="${S===target?'ok':'no'}">${S===target?'يغطيه '+target+' مربعاً بالضبط ✓':'الهدف: '+target+' مربعاً'}</span>`:''}`; };
+  box.innerHTML=`<div class="prism">
+      <div class="prism-fig">${isoBox(...st.d)}</div>
+      ${ro?'':`<div class="prism-sl">${['الطول','العرض','الارتفاع'].map((n,i)=>`<label class="slider"><span>${n}: <b class="tnum">${st.d[i]}</b></span><input type="range" min="1" max="10" value="${st.d[i]}" data-k="${i}"></label>`).join('')}</div>`}
+      <div class="pstats">${stats()}</div></div>`;
+  if(ro) return;
+  box.querySelectorAll('input[data-k]').forEach(inp=>inp.oninput=()=>{ const k=+inp.dataset.k; st.d[k]=+inp.value; inp.previousElementSibling.querySelector('b').textContent=inp.value;
+    box.querySelector('.prism-fig').innerHTML=isoBox(...st.d); box.querySelector('.pstats').innerHTML=stats(); FX.play('click'); });
+}
+
+/* ---------- three.js (loaded only for the 3D questions) ---------- */
+let threeP=null; const VIEWS=[];
+function loadThree(){ return threeP || (threeP = window.THREE ? Promise.resolve() : loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js')); }
+function killViews(){ VIEWS.splice(0).forEach(v=>{ try{ v.stop(); }catch(e){} }); }
+function view3D(el, build){
+  loadThree().then(()=>{
+    if(!el.isConnected || !window.THREE) return;
+    const W=el.clientWidth||340, H=el.clientHeight||300;
+    const R=new THREE.WebGLRenderer({antialias:true, alpha:true}); R.setPixelRatio(Math.min(2,devicePixelRatio||1)); R.setSize(W,H); el.innerHTML=''; el.appendChild(R.domElement);
+    const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(34,W/H,.1,100); cam.position.set(0,0,7.5);
+    scene.add(new THREE.AmbientLight(0xffffff,.75)); const dl=new THREE.DirectionalLight(0xffffff,.65); dl.position.set(3,5,6); scene.add(dl);
+    const g=new THREE.Group(); scene.add(g); g.rotation.set(.45,-.6,0);
+    const api=build(g)||{};
+    let alive=true, drag=null, idle=0, t0=performance.now();
+    const cv=R.domElement; cv.style.touchAction='none'; cv.style.cursor='grab';
+    cv.addEventListener('pointerdown',e=>{ drag=[e.clientX,e.clientY]; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; });
+    cv.addEventListener('pointermove',e=>{ if(!drag) return; g.rotation.y+=(e.clientX-drag[0])*.01; g.rotation.x+=(e.clientY-drag[1])*.01; drag=[e.clientX,e.clientY]; idle=performance.now(); });
+    cv.addEventListener('pointerup',()=>{ drag=null; cv.style.cursor='grab'; });
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    (function loop(){ if(!alive) return; if(!el.isConnected){ v.stop(); return; }
+      const now=performance.now(); if(api.update) api.update((now-t0)/1000);
+      if(!drag && !reduce && now-idle>2500) g.rotation.y+=.006;
+      R.render(scene,cam); requestAnimationFrame(loop); })();
+    const v={stop(){ alive=false; R.dispose(); }}; VIEWS.push(v);
+  }).catch(()=>{ el.innerHTML='<p class="muted">تعذّر تحميل الرسم ثلاثي الأبعاد.</p>'; threeP=null; });
+}
+/* face pictures for the cube net */
+const NET_FACES={F:['sq','#FFE600'], L:['ci','#1F6FC0'], B:['sq','#2E3192'], R:['ci','#2BB24C'], T:['hx','#00AEEF'], D:['hx','#EC008C']};
+function faceCanvas(kind,col){
+  const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d');
+  x.fillStyle='#fff'; x.fillRect(0,0,128,128); x.strokeStyle='#0F2F35'; x.lineWidth=6; x.strokeRect(3,3,122,122); x.fillStyle=col; x.beginPath();
+  if(kind==='sq') x.rect(30,30,68,68); else if(kind==='ci') x.ellipse(64,64,30,36,0,0,7); else { for(let i=0;i<6;i++){ const a=Math.PI/3*i; x[i?'lineTo':'moveTo'](64+36*Math.cos(a),64+36*Math.sin(a)); } x.closePath(); }
+  x.fill(); return c;
+}
+function faceSVG(k, x, y, s){
+  const [kind,col]=NET_FACES[k], c=s/2;
+  const shape = kind==='sq'?`<rect x="${x+s*.23}" y="${y+s*.23}" width="${s*.54}" height="${s*.54}" fill="${col}"/>` : kind==='ci'?`<ellipse cx="${x+c}" cy="${y+c}" rx="${s*.24}" ry="${s*.28}" fill="${col}"/>` : `<polygon points="${[...Array(6)].map((_,i)=>{ const a=Math.PI/3*i; return (x+c+s*.28*Math.cos(a))+','+(y+c+s*.28*Math.sin(a)); }).join(' ')}" fill="${col}"/>`;
+  return `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#fff" stroke="#0F2F35" stroke-width="2.5"/>${shape}`;
+}
+function netSVG(){
+  const s=52, pos={B:[0,1],L:[1,1],F:[2,1],R:[3,1],T:[2,0],D:[2,2]};
+  return `<svg class="netsvg" viewBox="-3 -3 ${4*s+6} ${3*s+6}" role="img" aria-label="شبكة المكعب" style="direction:ltr">${Object.keys(pos).map(k=>faceSVG(k,pos[k][0]*s,pos[k][1]*s,s)).join('')}</svg>`;
+}
+/* isometric cube: [top, left, right] faces */
+function cubeSVG(t,l,r){
+  const s=40, X=46, Y=8; const top=`${X},${Y} ${X+s},${Y+s*.5} ${X},${Y+s} ${X-s},${Y+s*.5}`;
+  const face=(k,m)=>{ const [kind,col]=NET_FACES[k]; let sh;
+    const u=(a,b)=>[m[0]+a*m[2]+b*m[4], m[1]+a*m[3]+b*m[5]];
+    if(kind==='sq') sh=`<polygon points="${[[.22,.22],[.78,.22],[.78,.78],[.22,.78]].map(p=>u(...p).join(',')).join(' ')}" fill="${col}"/>`;
+    else { const n=kind==='ci'?24:6; sh=`<polygon points="${[...Array(n)].map((_,i)=>{ const a=2*Math.PI*i/n; return u(.5+.3*Math.cos(a), .5+.3*Math.sin(a)).join(','); }).join(' ')}" fill="${col}"/>`; }
+    return sh; };
+  /* frames: origin + two edge vectors */
+  const FT=[X-s,Y+s*.5, s,-s*.5, s,s*.5], FL=[X-s,Y+s*.5, s,s*.5, 0,s], FR=[X,Y+s, s,-s*.5, 0,s];
+  return `<svg class="cubesvg" viewBox="0 0 92 ${Y+2*s+12}" role="img" aria-label="مكعب">
+    <polygon points="${top}" fill="#fff" stroke="#0F2F35" stroke-width="2"/>
+    <polygon points="${X-s},${Y+s*.5} ${X},${Y+s} ${X},${Y+2*s} ${X-s},${Y+1.5*s}" fill="#fff" stroke="#0F2F35" stroke-width="2"/>
+    <polygon points="${X},${Y+s} ${X+s},${Y+s*.5} ${X+s},${Y+1.5*s} ${X},${Y+2*s}" fill="#fff" stroke="#0F2F35" stroke-width="2"/>
+    ${face(t,FT)}${face(l,FL)}${face(r,FR)}</svg>`;
+}
+function netHTML(v, rev){
+  return `<div class="netwrap"><figure class="netfig">${netSVG()}<figcaption>الشبكة</figcaption></figure>
+    <div class="cubeopts">${v.opts.map(([lab,t,l,r])=>`<figure>${cubeSVG(t,l,r)}<figcaption>${lab}</figcaption></figure>`).join('')}</div>
+    ${rev?`<div class="v3d" id="net3d"></div><p class="muted" style="margin:0;font-size:.85rem;text-align:center">شاهد الشبكة وهي تُطوى إلى مكعب، واسحب المكعب لتديره.</p>`:''}</div>`;
+}
+function mountNet3D(){
+  const el=$('#net3d'); if(!el) return;
+  view3D(el, g=>{
+    const mat=k=>new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(faceCanvas(...NET_FACES[k])), side:THREE.DoubleSide});
+    const plane=k=>new THREE.Mesh(new THREE.PlaneGeometry(1,1), mat(k));
+    const root=new THREE.Group(); g.add(root); root.scale.setScalar(1.35);
+    const F=plane('F'); root.add(F);
+    const hinge=(parent, px, py, k, ox, oy)=>{ const h=new THREE.Group(); h.position.set(px,py,0); parent.add(h); const m=plane(k); m.position.set(ox,oy,0); h.add(m); return {h,m}; };
+    const R=hinge(root,.5,0,'R',.5,0), Lf=hinge(root,-.5,0,'L',-.5,0), T=hinge(root,0,.5,'T',0,.5), D=hinge(root,0,-.5,'D',0,-.5);
+    const Bk=hinge(Lf.m,-.5,0,'B',-.5,0);
+    g.rotation.set(.35,-.5,0);
+    return {update(t){ const a=Math.min(1,Math.max(0,(t-.6)/2.4)), e=a<.5?2*a*a:1-Math.pow(-2*a+2,2)/2, th=e*Math.PI/2;
+      R.h.rotation.y=th; Lf.h.rotation.y=-th; Bk.h.rotation.y=-th; T.h.rotation.x=-th; D.h.rotation.x=th; root.position.z=e*.5*1.35; }};
+  });
+}
+/* 3D solids for counting faces, vertices and edges */
+function solidGeom(kind){
+  const T=THREE;
+  if(kind==='tri') return new T.CylinderGeometry(1.1,1.1,1.7,3,1);
+  if(kind==='pent') return new T.CylinderGeometry(1.1,1.1,1.5,5,1);
+  if(kind==='sqpyr') return new T.ConeGeometry(1.3,1.8,4,1);
+  if(kind==='pentpyr') return new T.ConeGeometry(1.3,1.8,5,1);
+  if(kind==='cube') return new T.BoxGeometry(1.6,1.6,1.6);
+  if(kind==='box') return new T.BoxGeometry(2.2,1.2,1.4);
+  return new T.BoxGeometry(1,1,1);
+}
+function mountSolid(el, kind, showDots){
+  view3D(el, g=>{
+    const geo=solidGeom(kind);
+    g.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({color:0x2BB3A5, transparent:true, opacity:.78, side:THREE.DoubleSide})));
+    const eg=new THREE.EdgesGeometry(geo, 10); g.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({color:0x0F2F35})));
+    const p=eg.attributes.position.array, seen={};
+    for(let i=0;i<p.length;i+=3){ const k=p[i].toFixed(2)+','+p[i+1].toFixed(2)+','+p[i+2].toFixed(2); if(!seen[k]){ seen[k]=1;
+      const s=new THREE.Mesh(new THREE.SphereGeometry(.09,16,12), new THREE.MeshLambertMaterial({color:0xF2B705})); s.position.set(p[i],p[i+1],p[i+2]); s.visible=showDots; g.add(s); } }
+  });
 }
 
 /* ---------- geometry helpers: clip a polygon by a half-plane ---------- */
@@ -1502,6 +1734,12 @@ function treesHTML(v, rev){
   if(v.onReveal && !rev) return '';
   return `<div class="trees">${v.trees.map(t=>`<figure class="tree">${treeSVG(t)}</figure>`).join('')}</div>`;
 }
+/* ---------- spotlight: show one student's construction to the whole class ---------- */
+function spotHTML(s){ const sp=S.state.spot, a=S.answers.find(x=>x.qid===s.id && x.sid===sp.sid); if(!a) return '';
+  return `<section class="spot"><div class="spot-h"><b>حل ${esc(nameOf(a.sid,a.name))}</b>${isT()?'<button class="btn ghost" id="spotX">إخفاء</button>':''}</div><div id="spotBox"></div></section>`; }
+function mountSpot(s){ const sp=S.state.spot, a=S.answers.find(x=>x.qid===s.id && x.sid===sp.sid), box=$('#spotBox'); if(!a||!box) return;
+  if(s.q.type==='polyo') mountPolyo(box, {sel:-1, p:a.value.p}, true); else if(s.q.type==='prism') mountPrism(box, {d:a.value.slice()}, true, s.q.target);
+  const x=$('#spotX'); if(x) x.onclick=()=>B.setState({spot:null}); }
 function areaHTML([h,a,b], rev){
   return `<div class="area" aria-label="نموذج المساحة ${h} × (${a} + ${b})">
     <div class="area-side">${h}</div>
@@ -1581,6 +1819,16 @@ function mountAnswer(s, mine, rev){
       return `<button class="opt ${cls}" data-o="${i}" ${locked||T?'disabled':''}>${T?'<i class="bar" style="width:0"></i>':''}<span>${mth(esc(o))}</span>${T?'<span class="cnt">0</span>':''}</button>`; }).join('')}</div>`;
   } else if(q.type==='grid'){
     h += `<h3>${T?'جرّب الترتيب أمام الطلاب':'رتّب المربع'}</h3><div id="gridBox"></div>`;
+  } else if(q.type==='polyo'){
+    h += `<h3>${T?'جرّب أمام الطلاب':(locked?'شكلك':'ركّب الشكل')}</h3><div id="poBox"></div>`;
+    if(locked && mine && rev) h += `<div class="box ${mine.correct?'ok':'no'}">محيط شكلك ${mine.value.per} وحدة${mine.correct?' ✓':' (المطلوب '+q.target+')'}</div>`;
+  } else if(q.type==='prism'){
+    h += `<h3>${T?'جرّب أمام الطلاب':(locked?'منشورك':'ابنِ المنشور')}</h3><div id="prBox"></div>`;
+  } else if(q.type==='multi'){
+    const sel=new Set(mine?mine.value:(L.multi&&L.multi[s.id])||[]);
+    h += `<h3>${T?'الخيارات':'اختر كل الإجابات الصحيحة'}</h3><div class="opts multi">${q.opts.map((o,i)=>{
+      let cls=''; if(rev && q.a.includes(i)) cls='ok'; else if(rev && sel.has(i)) cls='no'; else if(!rev && sel.has(i)) cls='sel';
+      return `<button class="opt ${cls}" data-m="${i}" aria-pressed="${sel.has(i)}" ${locked||T?'disabled':''}><span>${sel.has(i)?'☑':'☐'} ${esc(o)}</span></button>`; }).join('')}</div>`;
   } else if(q.type==='digits'){
     h += `<h3>${T?'جرّب أمام الطلاب':(locked?'عددك':'كوّن عددك')}</h3><div id="dgBox"></div>`;
     if(locked && mine && rev) h += `<div class="box ${mine.correct?'ok':'no'}" dir="ltr">${mine.value.join('')} ${mine.correct?'= '+q.d+' × '+fmt(Number(mine.value.join(''))/q.d):'لا يقبل القسمة على '+q.d}</div>`;
@@ -1601,6 +1849,23 @@ function mountAnswer(s, mine, rev){
     if(locked && mine) mountGrid($('#gridBox'), s, mine.value, true);
     else if(locked) mountGrid($('#gridBox'), s, Array(q.n*q.n).fill(null), true);
     else mountGrid($('#gridBox'), s, null, false);
+  }
+  if(q.type==='polyo'){
+    L.po=L.po||{};
+    if(locked && mine) mountPolyo($('#poBox'), {sel:-1, p:mine.value.p}, true);
+    else if(locked) $('#poBox').innerHTML='';
+    else { L.po[s.id]=L.po[s.id]||polyDefault(); mountPolyo($('#poBox'), L.po[s.id], false); }
+  }
+  if(q.type==='prism'){
+    L.pr=L.pr||{};
+    if(locked && mine) mountPrism($('#prBox'), {d:mine.value.slice()}, true, q.target);
+    else if(locked) $('#prBox').innerHTML='';
+    else { L.pr[s.id]=L.pr[s.id]||{d:[3,2,2]}; mountPrism($('#prBox'), L.pr[s.id], false, q.target); }
+  }
+  if(q.type==='multi' && !locked && !T){
+    L.multi=L.multi||{}; const cur=new Set(L.multi[s.id]||[]);
+    el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.m; cur.has(i)?cur.delete(i):cur.add(i); L.multi[s.id]=[...cur].sort();
+      b.classList.toggle('sel',cur.has(i)); b.setAttribute('aria-pressed',cur.has(i)); b.querySelector('span').textContent=(cur.has(i)?'☑ ':'☐ ')+q.opts[i]; FX.play('click'); });
   }
   if(q.type==='digits'){
     if(locked && mine) mountDigits($('#dgBox'), {slots:mine.value.map(Number)}, {ro:true, info:true});
@@ -1665,6 +1930,17 @@ function submit(s){
     value = L.choice[s.id];
     if(value==null){ $('#ansErr').textContent='اختر إجابة أولاً.'; return; }
     correct = value===q.a;
+  } else if(q.type==='polyo'){
+    const st=L.po&&L.po[s.id]; const S2=polyStats(st.p);
+    if(S2.overlap){ $('#ansErr').textContent='القطعتان متداخلتان. حرّك إحداهما.'; return; }
+    if(!S2.joined){ $('#ansErr').textContent='ألصق القطعتين ضلعاً بضلع أولاً.'; return; }
+    value = {p:st.p.map(x=>({cells:x.cells.map(c=>c.slice()), x:x.x, y:x.y})), per:S2.per}; correct = S2.per===q.target;
+  } else if(q.type==='prism'){
+    const st=L.pr&&L.pr[s.id]; value = st.d.slice(); const [l,w,h]=value; correct = 2*(l*w+l*h+w*h)===q.target;
+  } else if(q.type==='multi'){
+    value = (L.multi&&L.multi[s.id])||[];
+    if(!value.length){ $('#ansErr').textContent='اختر إجابة واحدة على الأقل.'; return; }
+    correct = value.length===q.a.length && value.every(i=>q.a.includes(i));
   } else if(q.type==='digits'){
     const st=L.dg&&L.dg[s.id]; value = st ? st.slots.slice() : [];
     if(value.length<6 || value.some(x=>x==null)){ $('#ansErr').textContent='ضع الأرقام الستة كلها أولاً.'; return; }
@@ -1734,9 +2010,9 @@ function endHTML(){
   return `<p class="prompt">أحسنتم جميعاً! هؤلاء أبطال الحصة:</p>
     <div class="podium">${order.filter(i=>top[i]).map(i=>`<div class="pod p${i+1}"><div class="rk">${i+1}</div><b>${esc(top[i].name)}</b><span class="tnum">${top[i].pts} نقطة</span></div>`).join('') || '<span class="muted">لا توجد نتائج بعد.</span>'}</div>
     <div class="explain"><h3>ماذا تعلّمنا اليوم؟</h3>
-      <p style="margin:0">البعد عن الجدار يُقاس عمودياً عليه، فحدّ منطقة الأثاث يوازي كل جدار، وقد يختلف شكلها عن شكل الغرفة.</p>
-      <p style="margin:0">يتكوّن المثلث فقط إذا كان مجموع طولي أي ضلعين أكبر من الضلع الثالث، مثل 6 و 8 و 10 (قائم الزاوية) و 8 و 8 و 8 (متطابق الأضلاع).</p>
-      <p style="margin:0">قطعة تقطع ركن المربع تضيف ضلعاً للجزء الباقي، وقطعتان متقاطعتان تقسمان المربع إلى 4 مضلعات.</p></div>`;
+      <p style="margin:0">الأشكال التي لها المساحة نفسها قد تختلف في المحيط، وكلما تلاصقت المربعات أكثر قلّ المحيط، والمحيط على ورقة المربعات زوجي دائماً.</p>
+      <p style="margin:0">في شبكة المكعب لا يلتقي الوجهان المتقابلان، وفي كل مجسم: الأوجه + الرؤوس − الأحرف = 2 (صيغة أويلر).</p>
+      <p style="margin:0">الحجم = عدد المكعبات، ومساحة السطح = عدد المربعات اللاصقة، والحجم يكبر أسرع من مساحة السطح.</p></div>`;
 }
 
 /* ---------------- panel ---------------- */
@@ -1747,7 +2023,7 @@ function updatePanel(){
     const list = s.q ? S.answers.filter(a=>a.qid===s.id && S.students.some(x=>x.id===a.sid)) : [];
     const showAns = s.q && (revealed(s.id) || L.peek===s.id);
     const ok=list.filter(a=>a.correct).length, tot=S.students.length;
-    const keyTxt = s.q ? (s.q.type==='num' ? s.q.fields.map(f=>`${mth(f.l)} <b>${fmt(f.a)}</b>`).join('<br>') : s.q.type==='choice' ? mth(esc(s.q.opts[s.q.a])) : s.q.type==='digits' ? `أي ترتيب يقبل القسمة على ${s.q.d}، مثل <span dir="ltr">${s.q.ex}</span>` : 'أي ترتيب تكون فيه كل الصفوف والأعمدة والأقطار متساوية') : '';
+    const keyTxt = s.q ? (s.q.type==='num' ? s.q.fields.map(f=>`${mth(f.l)} <b>${fmt(f.a)}</b>`).join('<br>') : s.q.type==='choice' ? mth(esc(s.q.opts[s.q.a])) : s.q.type==='polyo' ? `أي شكل ملتصق محيطه ${s.q.target}` : s.q.type==='prism' ? `أي منشور سطحه ${s.q.target}: 2 × 2 × 9 أو 3 × 4 × 4` : s.q.type==='multi' ? s.q.a.map(i=>esc(s.q.opts[i])).join('، ') : s.q.type==='digits' ? `أي ترتيب يقبل القسمة على ${s.q.d}، مثل <span dir="ltr">${s.q.ex}</span>` : 'أي ترتيب تكون فيه كل الصفوف والأعمدة والأقطار متساوية') : '';
     el.innerHTML = `
       <section class="pcard"><h3>التحكم في الحصة</h3>
         <div class="ctrl">
@@ -1768,7 +2044,7 @@ function updatePanel(){
         <div class="stat"><b>${list.length}</b><span>من ${tot} أرسلوا${showAns?` · ${ok} صحيحة`:''}</span></div>
         ${showAns?`<div class="meter"><i style="width:${list.length?ok/list.length*100:0}%"></i></div>`:`<div class="meter"><i style="width:${tot?list.length/tot*100:0}%;background:var(--teal)"></i></div>`}
         <ul class="rlist">${list.sort((a,b)=>a.at-b.at).map(a=>showAns
-          ? `<li><span>${esc(nameOf(a.sid,a.name))}</span><span class="v">${esc(ansText(s,a.value))}</span><i class="dot ${a.correct?'ok':'no'}"></i></li>`
+          ? `<li><span>${esc(nameOf(a.sid,a.name))}</span><span class="v">${esc(ansText(s,a.value))}</span><i class="dot ${a.correct?'ok':'no'}"></i>${(s.q.type==='polyo'||s.q.type==='prism')?`<button class="spot-btn ${S.state.spot&&S.state.spot.sid===a.sid&&S.state.spot.qid===s.id?'on':''}" data-spot="${a.sid}" title="اعرض حل ${esc(nameOf(a.sid,a.name))} على الجميع">اعرض</button>`:''}</li>`
           : `<li><span>${esc(nameOf(a.sid,a.name))}</span><span class="muted">أرسل ✓</span><i></i></li>`).join('')}</ul>
         ${showAns?`<div class="key">مفتاح الإجابة:<br>${keyTxt}</div>`:`<div class="muted" style="font-size:.88rem">الإجابات ومفتاح الحل مخفية حتى تضغط «عرض الحل»، حتى لا تظهر على الشاشة المشتركة.</div>`}
         ${revealed(s.id)?'':`<button class="btn ghost" id="peek">${showAns?'إخفاء الإجابات':'إظهار الإجابات الآن (يظهر على الشاشة)'}</button>`}</section>`:''}
@@ -1778,6 +2054,7 @@ function updatePanel(){
     const rv=$('#reveal'); if(rv) rv.onclick=()=>B.setState({revealed:{[s.id]:true}});
     el.querySelectorAll('[data-cheer]').forEach(b=>b.onclick=()=>B.setState({cheer:{at:Date.now(), msg:b.dataset.cheer}}));
     $('#rxT').onclick=()=>{ const off=!S.state.reactsOff; B.setState({reactsOff:off}); toast(off?'تم إيقاف تفاعلات الطلاب':'تم تشغيل تفاعلات الطلاب'); };
+    el.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{ const on=S.state.spot&&S.state.spot.sid===b.dataset.spot&&S.state.spot.qid===s.id; B.setState({spot: on?null:{qid:s.id, sid:b.dataset.spot}}); FX.play('pop'); });
     const pk=$('#peek'); if(pk) pk.onclick=()=>{ L.peek = L.peek===s.id ? null : s.id; stageKey=''; render(); };
     updateMgr(); updateRosterCard();
     if($('#rs')) $('#rs').onclick=()=>{ L.confirmReset=true; updatePanel(); };
@@ -1859,6 +2136,9 @@ function ansText(s,v){
   if(s.q.type==='num') return v.join(' ، ');
   if(s.q.type==='choice') return s.q.opts[v]||'';
   if(s.q.type==='digits') return (v||[]).join('');
+  if(s.q.type==='polyo') return v ? 'محيط '+v.per : '';
+  if(s.q.type==='prism') return v ? v.join(' × ')+' (سطح '+2*(v[0]*v[1]+v[0]*v[2]+v[1]*v[2])+')' : '';
+  if(s.q.type==='multi') return (v||[]).map(i=>s.q.opts[i].replace('المكعب ','')).join('، ');
   return checkGrid(s.q,v)?'مربع سحري':'غير سحري';
 }
 
